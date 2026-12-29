@@ -4,328 +4,96 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f4ee">
-  <title>Wardrobe Diary 衣櫥日記 — 你的專屬 AI 數位衣櫥與穿搭助理</title>
-  <meta name="description" content="讓每一件衣服都有再次被穿上的機會。從 AI 智慧衣物建檔、每日微氣候穿搭推薦、穿搭日曆紀錄到衣櫥分析與購物決策。">
+  <title>Wardrobe Diary 衣櫥日記 — 多地點 AI 數位衣櫥 × 穿搭助理 × 二手循環市集</title>
+  <meta name="description" content="免費 AI 數位衣櫥：支援台灣／美國等多個家分區衣櫃、即時微氣候穿搭、拍圖防重複與缺件引擎、穿搭日曆與衣櫥二手循環商店。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --paper: #f7f4ee;
-      --paper-2: #f0ebe2;
-      --card: #fffdf9;
-      --ink: #202820;
-      --muted: #69736a;
-      --green: #263d30;
-      --green-2: #44634c;
-      --green-hover: #182a20;
-      --sage: #e4ece1;
-      --sand: #efe4d6;
-      --gold: #9a7448;
-      --line: #e4dfd5;
-      --danger: #b54035;
-      --danger-soft: #faeae8;
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background-color: var(--paper);
-      color: var(--ink);
-      font-family: "Noto Sans TC", Inter, "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .font-editorial {
-      font-family: Georgia, "Noto Serif TC", serif;
-      letter-spacing: -0.02em;
-    }
-
-    /* Brand Hanger Mark */
-    .brand-mark {
-      width: 30px;
-      height: 24px;
-      border: 2px solid var(--green);
-      border-top: 0;
-      border-radius: 4px 4px 12px 12px;
-      position: relative;
-      flex-shrink: 0;
-    }
-    .brand-mark::before {
-      content: "";
-      position: absolute;
-      width: 11px;
-      height: 11px;
-      border: 2px solid var(--green);
-      border-bottom: 0;
-      border-right: 0;
-      border-radius: 11px 0 0 0;
-      left: 7px;
-      top: -8px;
-      transform: rotate(45deg);
-    }
-
-    .wd-card {
-      background-color: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      box-shadow: 0 8px 28px rgba(38, 61, 48, 0.04);
-      transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
-    }
-    .wd-card-hover:hover {
-      border-color: #c3cfc0;
-      box-shadow: 0 14px 34px rgba(38, 61, 48, 0.08);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background-color: var(--green);
-      color: #fffdf9;
-      border: 1px solid var(--green);
-      border-radius: 999px;
-      font-weight: 600;
-      transition: background-color 160ms ease, transform 160ms ease;
-    }
-    .btn-primary:hover {
-      background-color: var(--green-hover);
-      transform: translateY(-1px);
-    }
-    .btn-secondary {
-      background-color: var(--card);
-      color: var(--green);
-      border: 1px solid #c9d2c7;
-      border-radius: 999px;
-      font-weight: 600;
-      transition: background-color 160ms ease, border-color 160ms ease;
-    }
-    .btn-secondary:hover {
-      background-color: var(--sage);
-      border-color: var(--green-2);
-    }
-
-    /* Accessible Desktop Nav Tabs (WCAG 1.4.1 non-color-only indicator) */
-    .nav-tab {
-      position: relative;
-      padding: 0.65rem 0.9rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--muted);
-      white-space: nowrap;
-      border-radius: 0.5rem;
-      transition: color 150ms ease, background-color 150ms ease;
-    }
-    .nav-tab:hover {
-      color: var(--green);
-      background-color: rgba(38, 61, 48, 0.04);
-    }
-    .nav-tab[aria-selected="true"] {
-      color: var(--green);
-      font-weight: 700;
-    }
-    .nav-tab[aria-selected="true"]::after {
-      content: "";
-      position: absolute;
-      inset: auto 0.75rem -1px;
-      border-block-end: 2.5px solid var(--green);
-    }
-
-    /* Mobile Fixed Bottom Navigation */
-    .mobile-bottom-tab {
-      color: var(--muted);
-      position: relative;
-      transition: color 150ms ease;
-    }
-    .mobile-bottom-tab[aria-selected="true"] {
-      color: var(--green);
-      font-weight: 700;
-    }
-    .mobile-bottom-tab[aria-selected="true"]::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 22%;
-      right: 22%;
-      border-top: 2.5px solid var(--green);
-    }
-
-    /* Sub-pills inside AI Stylist */
-    .sub-pill {
-      border: 1px solid #d4dcd1;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 0.45rem 1rem;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: all 150ms ease;
-    }
-    .sub-pill[aria-pressed="true"] {
-      background-color: var(--green);
-      border-color: var(--green);
-      color: #fffdf9;
-    }
-
-    /* Native Modal Dialogs + Scroll Containment (Modern Web Guidance) */
-    dialog.wd-dialog {
-      max-width: min(94vw, 44rem);
-      width: 100%;
-      max-height: 88dvh;
-      margin: auto;
-      padding: 0;
-      border-radius: 22px;
-      border: 1px solid var(--line);
-      background-color: var(--card);
-      color: var(--ink);
-      box-shadow: 0 28px 70px rgba(24, 38, 28, 0.24);
-      overscroll-behavior: contain;
-    }
-    dialog.wd-dialog:modal { overscroll-behavior: contain; }
-    dialog.wd-dialog::backdrop {
-      background-color: rgba(24, 34, 27, 0.48);
-      backdrop-filter: blur(4px);
-      overflow: hidden;
-      overscroll-behavior: contain;
-    }
-
-    /* Form Controls + Deferred :user-invalid Validation */
-    .wd-input {
-      background-color: var(--paper);
-      color: var(--ink);
-      border: 1px solid #d8d3c8;
-      border-radius: 12px;
-      padding: 0.55rem 0.8rem;
-      font-size: 0.875rem;
-      width: 100%;
-      transition: border-color 150ms ease, box-shadow 150ms ease;
-    }
-    .wd-input:focus {
-      outline: none;
-      border-color: var(--green-2);
-      box-shadow: 0 0 0 3px rgba(68, 99, 76, 0.14);
-    }
-    .wd-input:is(:user-invalid, .user-invalid-fallback) {
-      border-color: var(--danger);
-      background-color: var(--danger-soft);
-    }
-    .wd-input:is(:user-valid, .user-valid-fallback) {
-      border-color: var(--green-2);
-    }
-    .wd-error-msg {
-      display: none;
-      color: var(--danger);
-      font-size: 0.75rem;
-      margin-top: 0.25rem;
-    }
-    .wd-input:is(:user-invalid, .user-invalid-fallback) + .wd-error-msg { display: block; }
-
-    .visually-hidden:where(:not(:focus-within, :active)) {
-      position: absolute !important;
-      clip-path: inset(50%) !important;
-      overflow: hidden !important;
-      width: 1px !important;
-      height: 1px !important;
-      margin: -1px !important;
-      padding: 0 !important;
-      border: 0 !important;
-      white-space: nowrap !important;
-    }
-
-    .wd-range { accent-color: var(--green); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { scrollbar-width: none; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .wd-card, .btn-primary { transition: none; transform: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="live-announcer" aria-live="polite" class="visually-hidden"></div>
 
-  <!-- Honest Demo Transparency Banner -->
-  <div id="demo-banner" class="border-b border-[#dfd9cd] bg-[#efeae0] text-[#4c584e] text-xs px-4 py-2">
+  <!-- Honest Transparency Banner -->
+  <div class="border-b border-[#dfd9cd] bg-[#efeae0] text-[#4c584e] text-[11px] sm:text-xs px-4 py-1.5">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span>
-        <strong class="text-[#263d30]">互動示範模式</strong>：目前天氣、AI 辨識與虛擬試穿為本機瀏覽器模擬，所有衣物、穿搭日曆與偏好皆會自動儲存在你的裝置（可隨時匯出或刪除）。
+      <span id="transparency-status-text">
+        <strong class="text-[#263d30]">透明運作說明：</strong>天氣支援 Open-Meteo 即時查詢；AI 拍圖搜尋、2D 試穿與二手金流目前為本機互動示範模式，資料保存在你的裝置。
       </span>
-      <button type="button" id="btn-banner-settings" class="underline font-semibold text-[#263d30] shrink-0">隱私與資料管理</button>
+      <div class="flex items-center gap-3 shrink-0">
+        <button type="button" id="btn-banner-settings" class="underline font-semibold text-[#263d30]">隱私與匯出</button>
+        <a href="./brand.html" class="underline font-semibold text-[#9a7448]">品牌合作中心 ↗</a>
+      </div>
     </div>
   </div>
 
-  <!-- Sticky Desktop & Mobile Header -->
-  <header class="sticky top-0 z-40 bg-[#f7f4ee]/92 backdrop-blur-md border-b border-[#e4dfd5]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <button type="button" id="btn-brand-home" class="flex items-center gap-3 text-left min-w-0">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <div class="min-w-0">
-          <div class="font-editorial text-lg sm:text-xl font-bold text-[#202820] leading-none truncate">Wardrobe Diary</div>
-          <div class="text-[11px] text-[#69736a] mt-0.5 truncate">衣櫥日記 · AI 個人穿搭助理</div>
-        </div>
-      </button>
+  <!-- Sticky Header with Global Multi-Home Switcher -->
+  <header class="sticky top-0 z-40 bg-[#f7f4ee]/92 backdrop-blur-md border-b border-[#e3ddd2]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="btn-brand-home" class="flex items-center gap-2.5 text-left min-w-0">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div class="min-w-0">
+            <div class="font-editorial text-base sm:text-lg font-bold text-[#1f2b23] leading-none truncate">Wardrobe Diary</div>
+            <div class="text-[10px] text-[#667369] mt-0.5 truncate">衣櫥日記 v2</div>
+          </div>
+        </button>
 
-      <!-- Desktop 5 Primary Navigation Tabs -->
-      <nav aria-label="主要導覽" class="hidden md:flex items-center gap-1" role="tablist" id="desktop-tablist">
+        <!-- Active Home Location Switcher -->
+        <div class="flex items-center gap-1 pl-2 border-l border-[#e3ddd2]">
+          <label for="global-home-select" class="visually-hidden">切換目前所在家的衣櫃</label>
+          <select id="global-home-select" class="rounded-full border border-[#cfd7cc] bg-[#fffdf9] px-2.5 py-1 text-xs font-bold text-[#263d30] cursor-pointer max-w-[138px] sm:max-w-[170px] truncate"></select>
+          <button type="button" id="btn-open-homes" class="w-7 h-7 rounded-full border border-[#d6d1c6] bg-[#fffdf9] text-xs text-[#263d30] hover:bg-[#e4ece1] shrink-0" title="管理我的多個家（如台灣家、美國家）" aria-label="管理多個家">＋</button>
+        </div>
+      </div>
+
+      <!-- Desktop 6 Primary Nav Tabs -->
+      <nav aria-label="主要導覽" class="hidden lg:flex items-center gap-0.5" role="tablist" id="desktop-tablist">
         <button type="button" role="tab" class="nav-tab" id="dtab-home" data-view="home" aria-selected="true" tabindex="0">首頁</button>
         <button type="button" role="tab" class="nav-tab" id="dtab-closet" data-view="closet" aria-selected="false" tabindex="-1">我的衣櫥 (<span class="closet-count-sync tabular-nums">0</span>)</button>
         <button type="button" role="tab" class="nav-tab" id="dtab-stylist" data-view="stylist" aria-selected="false" tabindex="-1">AI 穿搭</button>
+        <button type="button" role="tab" class="nav-tab" id="dtab-resale" data-view="resale" aria-selected="false" tabindex="-1">二手商店 (<span class="resale-count-sync tabular-nums">0</span>)</button>
         <button type="button" role="tab" class="nav-tab" id="dtab-calendar" data-view="calendar" aria-selected="false" tabindex="-1">穿搭日曆</button>
         <button type="button" role="tab" class="nav-tab" id="dtab-insights" data-view="insights" aria-selected="false" tabindex="-1">穿搭分析</button>
       </nav>
 
       <!-- Quick Actions -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="btn-header-add" class="btn-primary px-3.5 py-2 text-xs inline-flex items-center gap-1">
-          <span aria-hidden="true">＋</span>
-          <span>新增衣物</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btn-header-add" class="btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1">
+          <span aria-hidden="true">＋</span><span class="hidden sm:inline">新增衣物</span><span class="sm:hidden">新增</span>
         </button>
-        <button type="button" id="btn-open-settings" class="w-9 h-9 rounded-full border border-[#d6d1c6] bg-[#fffdf9] flex items-center justify-center text-sm text-[#263d30] hover:bg-[#e4ece1] transition-colors" aria-label="設定、隱私與商業透明聲明" title="設定與隱私">
-          ⚙
-        </button>
+        <button type="button" id="btn-open-settings" class="w-8 h-8 rounded-full border border-[#d6d1c6] bg-[#fffdf9] flex items-center justify-center text-sm text-[#263d30] hover:bg-[#e4ece1]" aria-label="設定與隱私">⚙</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 pb-24 md:pb-12">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 lg:pb-12">
 
     <!-- ==================== VIEW 1: HOME DASHBOARD ==================== -->
     <section id="view-home" role="tabpanel" aria-labelledby="dtab-home" class="space-y-6">
-      <!-- Editorial Welcome + Weather + 30-Second Value -->
       <div class="wd-card overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12">
-          <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div class="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-between gap-5">
             <div class="space-y-3">
               <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-widest uppercase text-[#44634c]">
-                <span>YOUR WARDROBE · YOUR STYLE · YOUR AI</span>
+                <span id="home-active-location-badge">🇹🇼 台灣・台北家</span>
+                <span>·</span>
+                <span id="home-today-date-label" class="tabular-nums"></span>
               </div>
-              <h1 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight text-[#202820]">
+              <h1 class="font-editorial text-2xl sm:text-4xl font-bold leading-tight text-[#1f2b23]">
                 今天想穿什麼？<br>
-                <span class="font-sans text-xl sm:text-2xl font-semibold text-[#44634c]">30 秒從你的真實衣櫥找到最適合的搭配</span>
+                <span class="font-sans text-lg sm:text-2xl font-semibold text-[#44634c]">只推薦你這個家裡「此刻可穿」的真實衣服</span>
               </h1>
-              <p class="text-sm text-[#69736a] leading-relaxed max-w-lg">
-                不需要先清空整個衣櫃才能開始。先看根據今天天氣與你可穿衣物產出的推薦，一鍵採用並寫入穿搭日曆，讓每一件衣服都有再次被穿上的機會。
+              <p class="text-xs sm:text-sm text-[#667369] leading-relaxed max-w-lg">
+                切換台灣家或美國家，系統自動連動當地即時天氣並篩選該住處的衣櫃單品；不常穿的衣服還能一鍵上架二手商店變現回血。
               </p>
 
-              <!-- City & Weather Bar -->
+              <!-- Live Weather Pill + Occasion Selector -->
               <div class="flex flex-wrap items-center gap-2 pt-1">
-                <label for="home-city" class="visually-hidden">選擇城市</label>
-                <select id="home-city" class="wd-input !w-auto !py-1.5 text-xs font-semibold">
-                  <option value="taipei">台北 · 信義區</option>
-                  <option value="hsinchu">新竹 · 竹北市</option>
-                  <option value="taichung">台中 · 西區</option>
-                  <option value="tainan">台南 · 中西區</option>
-                  <option value="kaohsiung">高雄 · 左營區</option>
-                </select>
-                <label for="home-weather" class="visually-hidden">天氣情境</label>
-                <select id="home-weather" class="wd-input !w-auto !py-1.5 text-xs font-semibold">
-                  <option value="plum_rain">🌧️ 梅雨陣雨 · 22°C · 濕度 88%（示範天氣）</option>
-                  <option value="cloudy_mild">⛅ 多雲微涼 · 24°C · 溫差 7°C（示範天氣）</option>
-                  <option value="summer_ac">☀️ 盛夏強冷氣 · 33°C · 室內 22°C（示範天氣）</option>
-                  <option value="winter_wind">🌬️ 東北季風濕冷 · 15°C · 濕度 82%（示範天氣）</option>
-                </select>
+                <div id="home-live-weather-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#e4ece1] text-[#263d30] text-xs font-semibold">
+                  <span>正在取得當地即時天氣…</span>
+                </div>
                 <label for="home-occasion" class="visually-hidden">今日場合</label>
                 <select id="home-occasion" class="wd-input !w-auto !py-1.5 text-xs font-semibold">
                   <option value="commute">🚇 日常通勤</option>
@@ -333,58 +101,57 @@
                   <option value="business">💼 商務會議</option>
                   <option value="weekend">☕ 週末約會</option>
                 </select>
+                <button type="button" id="btn-refresh-weather" class="px-2.5 py-1.5 rounded-full border border-[#d8d3c8] bg-[#fffdf9] text-[11px] font-semibold text-[#44634c] hover:bg-[#e4ece1]">↻ 更新天氣</button>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5 pt-2">
-              <button type="button" id="btn-home-wear-today" class="btn-primary px-5 py-2.5 text-xs sm:text-sm">✓ 今天就穿這套（記到日曆）</button>
-              <button type="button" id="btn-home-see-3" class="btn-secondary px-4 py-2.5 text-xs sm:text-sm">看 3 套 AI 建議 →</button>
-              <button type="button" id="btn-home-quick-capsule" class="px-3.5 py-2.5 text-xs font-semibold text-[#44634c] hover:underline">⚡ 90 秒快速加入基本款</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-home-wear-today" class="btn-primary px-5 py-2.5 text-xs sm:text-sm">✓ 今天就穿這套</button>
+              <button type="button" id="btn-home-go-scan" class="btn-secondary px-4 py-2.5 text-xs sm:text-sm">⌕ 拍圖搜缺件</button>
+              <button type="button" id="btn-home-go-resale" class="btn-secondary px-4 py-2.5 text-xs sm:text-sm">🛍️ 逛二手商店</button>
             </div>
           </div>
 
-          <!-- Right: Today's AI Pick Interactive Card -->
-          <div class="lg:col-span-5 bg-[#f0ebe2]/70 border-t lg:border-t-0 lg:border-l border-[#e4dfd5] p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <!-- Right: Today's AI Pick Card -->
+          <div class="lg:col-span-5 bg-[#f0ebe2]/70 border-t lg:border-t-0 lg:border-l border-[#e3ddd2] p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#e4ece1] text-[#263d30]">今日 AI 首選 · 100% 衣櫥實品</span>
-                <div id="home-weather-note" class="text-xs text-[#69736a] mt-1"></div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#e4ece1] text-[#263d30]">今日 AI 首選</span>
+                <div id="home-weather-detail" class="text-[11px] text-[#667369] mt-1"></div>
               </div>
               <button type="button" id="btn-home-shuffle" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#d0d7cd] bg-[#fffdf9] text-[#263d30] hover:bg-[#e4ece1]">↻ 換一套</button>
             </div>
-
             <div id="home-today-outfit" class="grid grid-cols-2 gap-2.5"></div>
-
-            <div id="home-today-reason" class="rounded-xl bg-[#fffdf9] border border-[#e4dfd5] p-3 text-xs text-[#4f5c52] leading-relaxed"></div>
+            <div id="home-today-reason" class="rounded-xl bg-[#fffdf9] border border-[#e3ddd2] p-3 text-xs text-[#4f5c52] leading-relaxed"></div>
           </div>
         </div>
       </div>
 
-      <!-- 4 Real Live Dashboard Metrics -->
+      <!-- 4 Live Real KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="wd-card p-4">
-          <div class="text-xs text-[#69736a]">我的衣櫥單品</div>
-          <div id="kpi-closet-total" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">0 件</div>
-          <div id="kpi-closet-avail" class="text-[11px] text-[#44634c] mt-1 tabular-nums"></div>
+          <div class="text-xs text-[#667369]">目前住處衣櫃</div>
+          <div id="kpi-home-count" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">0 件</div>
+          <div id="kpi-home-all" class="text-[11px] text-[#44634c] mt-1 tabular-nums"></div>
         </div>
         <div class="wd-card p-4">
-          <div class="text-xs text-[#69736a]">已記錄穿搭日數</div>
-          <div id="kpi-calendar-days" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">0 天</div>
-          <div id="kpi-week-planned" class="text-[11px] text-[#69736a] mt-1 tabular-nums"></div>
+          <div class="text-xs text-[#667369]">二手商店動態</div>
+          <div id="kpi-resale-active" class="font-editorial text-2xl font-bold text-[#9a7448] tabular-nums mt-1">0 件</div>
+          <div id="kpi-resale-earned" class="text-[11px] text-[#667369] mt-1 tabular-nums"></div>
         </div>
         <div class="wd-card p-4">
-          <div class="text-xs text-[#69736a]">真實平均單次成本</div>
+          <div class="text-xs text-[#667369]">真實平均 CPW</div>
           <div id="kpi-avg-cpw" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">—</div>
-          <div class="text-[11px] text-[#69736a] mt-1">購買價 ÷ 實際穿著次數</div>
+          <div class="text-[11px] text-[#667369] mt-1">已填價 ÷ 實際穿著次數</div>
         </div>
         <div class="wd-card p-4">
-          <div class="text-xs text-[#69736a]">待洗／保養提醒</div>
-          <div id="kpi-laundry-count" class="font-editorial text-2xl font-bold text-[#9a7448] tabular-nums mt-1">0 件</div>
-          <div class="text-[11px] text-[#69736a] mt-1">推薦時已自動排除</div>
+          <div class="text-xs text-[#667369]">穿搭日曆與保養</div>
+          <div id="kpi-calendar-days" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">0 天</div>
+          <div id="kpi-laundry-count" class="text-[11px] text-[#667369] mt-1 tabular-nums"></div>
         </div>
       </div>
 
-      <!-- Recent Diary & Quick Tools Row -->
+      <!-- Recent Logs + Multi-Home Quick Overview -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 wd-card p-5 space-y-3">
           <div class="flex items-center justify-between">
@@ -397,58 +164,56 @@
           <div id="home-recent-logs" class="space-y-2.5"></div>
         </div>
 
-        <div class="lg:col-span-5 wd-card p-5 flex flex-col justify-between gap-4 bg-gradient-to-br from-[#fffdf9] to-[#f4efe6]">
-          <div class="space-y-2">
-            <div class="text-[11px] font-bold tracking-wider uppercase text-[#9a7448]">SMART SPENDING</div>
-            <h2 class="text-base font-bold">買之前先比對衣櫥，避免重複購買</h2>
-            <p class="text-xs text-[#69736a] leading-relaxed">
-              在 IG 或網拍看到喜歡的外套？丟進「AI 購物決策助手」，系統會先檢查你衣櫥裡是不是已有相似款式，並算出這件新品能跟舊衣多配出幾套。
-            </p>
-          </div>
-          <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#fffdf9] border border-[#e4dfd5]">
-            <img src="./assets/east_trench.jpg" alt="台北街拍購物比對示意" class="w-16 h-20 rounded-xl object-cover object-top shrink-0">
-            <div class="min-w-0 flex-1 text-xs space-y-1">
-              <div class="font-bold text-[#202820]">台北東區風衣街拍比對</div>
-              <div class="text-[#44634c] font-semibold">✓ 偵測到已有白襯衫與深藍寬褲</div>
-              <button type="button" id="btn-home-go-shopping" class="text-xs font-bold text-[#263d30] underline pt-0.5">開啟購物決策助手 →</button>
+        <div class="lg:col-span-5 wd-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold tracking-wider uppercase text-[#9a7448]">MY MULTI-HOME CLOSETS</div>
+              <h2 class="text-base font-bold mt-0.5">我的多個家衣櫃總覽</h2>
             </div>
+            <button type="button" id="btn-home-manage-homes" class="text-xs font-semibold text-[#263d30] hover:underline">＋ 新增／管理家</button>
           </div>
+          <div id="home-homes-summary" class="space-y-2"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: MY DIGITAL CLOSET (CRUD + STATUS) ==================== -->
+    <!-- ==================== VIEW 2: MULTI-HOME DIGITAL CLOSET ==================== -->
     <section id="view-closet" role="tabpanel" aria-labelledby="dtab-closet" hidden class="space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">DIGITAL CLOSET</div>
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">我的數位衣櫥</h2>
-          <p class="text-xs text-[#69736a] mt-1">管理單品狀態（可穿／待洗／送洗／借出／收納／轉售），AI 推薦只會選取「可穿」單品。</p>
+          <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">MULTI-HOME DIGITAL CLOSET</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">我的多地點數位衣櫥</h2>
+          <p class="text-xs text-[#667369] mt-1">依不同的家（台灣、美國或自訂住處）分區管理；不常穿的衣服可一鍵上架二手商店，或跨家移轉。</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btn-closet-batch-add" class="btn-primary px-4 py-2 text-xs">＋ AI 智慧新增（支援多張批次）</button>
-          <button type="button" id="btn-closet-capsule" class="btn-secondary px-4 py-2 text-xs">⚡ 90 秒入門膠囊快建</button>
+          <button type="button" id="btn-closet-manage-homes" class="btn-secondary px-3.5 py-2 text-xs">🏠 管理我的家</button>
+          <button type="button" id="btn-closet-capsule" class="btn-secondary px-3.5 py-2 text-xs">⚡ 90 秒膠囊快建</button>
+          <button type="button" id="btn-closet-batch-add" class="btn-primary px-4 py-2 text-xs">＋ 批次新增衣物</button>
         </div>
       </div>
 
-      <!-- Search, Filter & Sort Toolbar -->
+      <!-- Home Location Filter Bar (All Homes / Taiwan Home / US Home / Custom Homes) -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="closet-home-pills" role="group" aria-label="依住處切換衣櫃"></div>
+
+      <!-- Search, Status, Category & Sort -->
       <div class="wd-card p-4 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <div class="sm:col-span-5">
-            <label for="closet-search" class="visually-hidden">搜尋衣物名稱、顏色或材質</label>
-            <input id="closet-search" type="search" class="wd-input text-xs" placeholder="搜尋衣物名稱、顏色、材質或標籤…">
+            <label for="closet-search" class="visually-hidden">搜尋衣物</label>
+            <input id="closet-search" type="search" class="wd-input text-xs" placeholder="搜尋單品名稱、顏色、材質、尺寸…">
           </div>
           <div class="sm:col-span-4">
-            <label for="closet-status-filter" class="visually-hidden">依衣物狀態篩選</label>
+            <label for="closet-status-filter" class="visually-hidden">狀態篩選</label>
             <select id="closet-status-filter" class="wd-input text-xs">
               <option value="all">全部狀態</option>
-              <option value="available">✓ 僅看可穿單品</option>
+              <option value="available">✓ 僅看可穿</option>
               <option value="laundry">🧺 待洗 / 送洗中</option>
-              <option value="inactive">📦 借出 / 收納 / 轉售</option>
+              <option value="resale_flow">🏷️ 想賣 / 二手上架中 / 已售出</option>
+              <option value="inactive">📦 借出 / 換季收納</option>
             </select>
           </div>
           <div class="sm:col-span-3">
-            <label for="closet-sort" class="visually-hidden">排序方式</label>
+            <label for="closet-sort" class="visually-hidden">排序</label>
             <select id="closet-sort" class="wd-input text-xs">
               <option value="newest">排序：最新加入</option>
               <option value="most_worn">排序：最常穿</option>
@@ -457,8 +222,7 @@
             </select>
           </div>
         </div>
-
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1" role="group" aria-label="分類篩選">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="分類篩選">
           <button type="button" class="cat-pill sub-pill" data-cat="all" aria-pressed="true">全部</button>
           <button type="button" class="cat-pill sub-pill" data-cat="outerwear" aria-pressed="false">外套</button>
           <button type="button" class="cat-pill sub-pill" data-cat="top" aria-pressed="false">上衣</button>
@@ -467,51 +231,48 @@
         </div>
       </div>
 
-      <!-- Wardrobe Items Grid -->
       <div id="closet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- ==================== VIEW 3: AI STYLIST + BUILDER + SHOPPING HELPER ==================== -->
+    <!-- ==================== VIEW 3: AI STYLIST + BUILDER + VISUAL SEARCH ==================== -->
     <section id="view-stylist" role="tabpanel" aria-labelledby="dtab-stylist" hidden class="space-y-5">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">AI PERSONAL STYLIST</div>
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">AI 穿搭助理與購物決策</h2>
-          <p class="text-xs text-[#69736a] mt-1">100% 根據你衣櫥內「真實存在且可穿」的單品組合，絕不虛構不存在的衣服。</p>
+          <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">AI PERSONAL STYLIST &amp; GAP ENGINE</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">AI 穿搭助理與拍圖搜缺件</h2>
+          <p class="text-xs text-[#667369] mt-1">嚴格鎖定你目前所在家的「可穿」單品，支援單件精準替換與有效搭配數估算。</p>
         </div>
-
-        <!-- Clean Sub-Feature Switcher -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="AI 穿搭子功能">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="AI 穿搭功能切換">
           <button type="button" class="stylist-sub-btn sub-pill" data-sub="recommend" aria-pressed="true">✧ 3 套 AI 推薦</button>
           <button type="button" class="stylist-sub-btn sub-pill" data-sub="builder" aria-pressed="false">◈ 穿搭組合器 &amp; 收藏</button>
-          <button type="button" class="stylist-sub-btn sub-pill" data-sub="shopping" aria-pressed="false">⌕ 購物決策 &amp; 試穿預覽</button>
+          <button type="button" class="stylist-sub-btn sub-pill" data-sub="shopping" aria-pressed="false">⌕ 拍圖搜缺件 &amp; 試穿</button>
         </div>
       </div>
 
-      <!-- SUB-VIEW A: 3 REAL OUTFIT RECOMMENDATIONS -->
+      <!-- SUB A: 3 OUTFIT RECOMMENDATIONS WITH TRUE SINGLE-SLOT SWAP -->
       <div id="sub-recommend" class="space-y-5">
         <div class="wd-card p-4 sm:p-5 space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
-              <label for="sty-weather" class="block text-[11px] font-semibold text-[#69736a] mb-1">天氣條件</label>
+              <label for="sty-weather" class="block text-[11px] font-semibold text-[#667369] mb-1">氣候規則（已連動當地）</label>
               <select id="sty-weather" class="wd-input text-xs">
-                <option value="plum_rain">🌧️ 梅雨陣雨 22°C</option>
-                <option value="cloudy_mild">⛅ 多雲微涼 24°C</option>
-                <option value="summer_ac">☀️ 盛夏冷氣房 33°C</option>
-                <option value="winter_wind">🌬️ 東北季風濕冷 15°C</option>
+                <option value="plum_rain">🌧️ 濕雨鋒面</option>
+                <option value="cloudy_mild">⛅ 多雲微涼溫差</option>
+                <option value="summer_ac">☀️ 炎熱＋冷氣房</option>
+                <option value="winter_wind">🌬️ 乾冷／季風降溫</option>
               </select>
             </div>
             <div>
-              <label for="sty-occasion" class="block text-[11px] font-semibold text-[#69736a] mb-1">活動場合</label>
+              <label for="sty-occasion" class="block text-[11px] font-semibold text-[#667369] mb-1">活動場合</label>
               <select id="sty-occasion" class="wd-input text-xs">
                 <option value="commute">日常通勤</option>
-                <option value="scooter">機車通勤防風</option>
-                <option value="business">商務會議簡報</option>
-                <option value="weekend">週末咖啡約會</option>
+                <option value="scooter">機車防風</option>
+                <option value="business">商務會議</option>
+                <option value="weekend">週末約會</option>
               </select>
             </div>
             <div>
-              <label for="sty-style" class="block text-[11px] font-semibold text-[#69736a] mb-1">風格偏好</label>
+              <label for="sty-style" class="block text-[11px] font-semibold text-[#667369] mb-1">風格偏好</label>
               <select id="sty-style" class="wd-input text-xs">
                 <option value="minimal">極簡俐落</option>
                 <option value="relaxed">日系寬鬆</option>
@@ -519,70 +280,64 @@
               </select>
             </div>
             <div>
-              <label for="sty-include" class="block text-[11px] font-semibold text-[#69736a] mb-1">指定必搭單品</label>
-              <select id="sty-include" class="wd-input text-xs"><option value="">不指定（由 AI 決定）</option></select>
+              <label for="sty-include" class="block text-[11px] font-semibold text-[#667369] mb-1">指定必搭單品</label>
+              <select id="sty-include" class="wd-input text-xs"></select>
             </div>
             <div>
-              <label for="sty-exclude" class="block text-[11px] font-semibold text-[#69736a] mb-1">本次排除單品</label>
-              <select id="sty-exclude" class="wd-input text-xs"><option value="">無額外排除</option></select>
+              <label for="sty-exclude" class="block text-[11px] font-semibold text-[#667369] mb-1">本次排除單品</label>
+              <select id="sty-exclude" class="wd-input text-xs"></select>
             </div>
           </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e4dfd5]">
-            <div id="sty-status-hint" class="text-xs text-[#69736a]"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e3ddd2]">
+            <div id="sty-status-hint" class="text-xs text-[#667369]"></div>
             <button type="button" id="btn-regen-3" class="btn-primary px-4 py-2 text-xs">↻ 重新產生 3 套搭配</button>
           </div>
         </div>
-
         <div id="stylist-3-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
       </div>
 
-      <!-- SUB-VIEW B: INTERACTIVE OUTFIT BUILDER & SAVED LOOKS -->
+      <!-- SUB B: OUTFIT BUILDER -->
       <div id="sub-builder" hidden class="space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 wd-card p-5 space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-base font-bold">互動穿搭組合器</h3>
-                <p class="text-xs text-[#69736a]">從衣櫥挑選或替換各層單品，立即預覽並收藏或排入日曆</p>
+                <h3 class="text-base font-bold">互動穿搭組合器（目前住處可穿衣物）</h3>
+                <p class="text-xs text-[#667369]">替換單品、即時預覽、收藏或預排到穿搭日曆</p>
               </div>
               <button type="button" id="btn-builder-random" class="btn-secondary px-3 py-1.5 text-xs">🎲 隨機靈感</button>
             </div>
-
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="builder-slots"></div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-[#e4dfd5]">
-              <input id="builder-name" type="text" class="wd-input text-xs sm:col-span-2" placeholder="幫這套搭配取個名字（例：週二雨天通勤）">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-[#e3ddd2]">
+              <input id="builder-name" type="text" class="wd-input text-xs sm:col-span-2" placeholder="幫這套搭配命名（例：台北雨天通勤組）">
               <button type="button" id="btn-builder-save" class="btn-primary py-2 text-xs">★ 收藏這套搭配</button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-2">
-                <label for="builder-date" class="text-[#69736a]">預排到日曆：</label>
+                <label for="builder-date" class="text-[#667369]">排入指定日期：</label>
                 <input id="builder-date" type="date" class="wd-input !w-auto !py-1.5 text-xs">
               </div>
-              <button type="button" id="btn-builder-schedule" class="btn-secondary px-4 py-1.5 text-xs">▦ 排入指定日期</button>
+              <button type="button" id="btn-builder-schedule" class="btn-secondary px-4 py-1.5 text-xs">▦ 排入穿搭日曆</button>
             </div>
           </div>
 
           <div class="lg:col-span-5 wd-card p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold">我的收藏搭配 (<span id="saved-outfits-count" class="tabular-nums">0</span>)</h3>
-            </div>
+            <h3 class="text-base font-bold">我的收藏搭配 (<span id="saved-outfits-count" class="tabular-nums">0</span>)</h3>
             <div id="saved-outfits-list" class="space-y-2.5 max-h-[420px] overflow-y-auto"></div>
           </div>
         </div>
       </div>
 
-      <!-- SUB-VIEW C: AI SHOPPING HELPER & P2 VIRTUAL TRY-ON DEMO -->
+      <!-- SUB C: VISUAL SEARCH + GAP ENGINE + 70/30 BRAND FEED + 2D TRY-ON -->
       <div id="sub-shopping" hidden class="space-y-6">
         <div class="wd-card p-4 sm:p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#efe4d6] text-[#896742]">P1 購物決策 · 互動示範</span>
-                <h3 class="text-base font-bold">截圖照妖鏡：買前先比對衣櫥，攔截重複購買</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#efe4d6] text-[#896742]">核心差異化 · 示範模式</span>
+                <h3 class="text-base font-bold">拍圖搜相似 × 衣櫥缺件有效搭配引擎</h3>
               </div>
-              <p class="text-xs text-[#69736a] mt-1">上傳想買的穿搭截圖（僅本機抽色比對，不上傳公開）或選擇台北街拍範例，確認是否已有相似款與能新配幾套舊衣。</p>
+              <p class="text-xs text-[#667369] mt-1">區分「已擁有 / 可能相似 / 真正缺件」，以實際可穿與色系相容篩選有效新增穿搭，並採 70/30 自然與透明贊助隔離。</p>
             </div>
             <div class="flex items-center gap-2">
               <label for="shop-upload" class="btn-secondary px-3.5 py-2 text-xs cursor-pointer">
@@ -600,61 +355,60 @@
                 <button type="button" class="preset-btn sub-pill !rounded-xl !py-2 text-center" data-preset="daan_knit" aria-pressed="false">大安針織</button>
                 <button type="button" class="preset-btn sub-pill !rounded-xl !py-2 text-center" data-preset="xinyi_blazer" aria-pressed="false">信義西外</button>
               </div>
-              <div id="shop-viewport" class="relative rounded-2xl overflow-hidden border border-[#e4dfd5] aspect-[3/4] bg-[#f0ebe2]"></div>
+              <div id="shop-viewport" class="relative rounded-2xl overflow-hidden border border-[#e3ddd2] aspect-[3/4] bg-[#f0ebe2]"></div>
             </div>
 
-            <div class="lg:col-span-7 space-y-4">
-              <div class="flex items-center justify-between">
-                <h4 class="text-sm font-bold">衣櫥防重複比對結果</h4>
-                <span id="shop-savings-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#e4ece1] text-[#263d30] tabular-nums"></span>
+            <div class="lg:col-span-7 space-y-5">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-sm font-bold">三級衣櫥比對結果（已擁有 / 可能相似 / 缺件）</h4>
+                  <span id="shop-savings-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#e4ece1] text-[#263d30] tabular-nums"></span>
+                </div>
+                <div id="shop-breakdown" class="space-y-2.5"></div>
               </div>
-              <div id="shop-breakdown" class="space-y-2.5"></div>
 
-              <!-- P2 Virtual Try-On & AI Flat-Lay Sizing Demo -->
-              <div class="pt-4 border-t border-[#e4dfd5] space-y-3">
+              <!-- 70/30 Brand Recommendations (Quality Score >= 0.75) -->
+              <div class="space-y-2.5 pt-3 border-t border-[#e3ddd2]">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="text-sm font-bold">缺件補齊推薦（品質分 ≥ 0.75 · 最多 1 席合作贊助）</h4>
+                  <a href="./brand.html" class="text-[11px] font-semibold text-[#9a7448] underline">查看品牌端即時歸因 ↗</a>
+                </div>
+                <div id="shop-brand-feed" class="space-y-2.5"></div>
+              </div>
+
+              <!-- 2D Try-On & AI Sizing Demo -->
+              <div class="pt-4 border-t border-[#e3ddd2] space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e8edf1] text-[#465c70]">P2 進階功能 · 示範預覽</span>
-                    <h4 class="text-sm font-bold mt-1">真實身形 2D 試穿對比 &amp; 愛衣平量尺碼建議</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e8edf1] text-[#465c70]">2D 試穿示範預覽 · 雙軌配額</span>
+                    <h4 class="text-sm font-bold mt-1">真實身形試穿對比 &amp; 愛衣平量尺碼建議</h4>
                   </div>
-                  <select id="tryon-select" class="wd-input !w-auto !py-1.5 text-xs"></select>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span id="tryon-quota-badge" class="px-2.5 py-1 rounded-full bg-[#f0ebe2] text-[#263d30] font-semibold tabular-nums"></span>
+                    <select id="tryon-select" class="wd-input !w-auto !py-1 text-xs"></select>
+                  </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
                   <div class="sm:col-span-5 space-y-2">
-                    <div id="tryon-stage" class="relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#e4dfd5] bg-[#ebe5db]"></div>
+                    <div id="tryon-stage" class="relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#e3ddd2] bg-[#ebe5db]"></div>
                     <div class="space-y-1">
-                      <div class="flex justify-between text-[11px] text-[#69736a]">
-                        <label for="tryon-slider">左右滑動對比：原穿搭 ↔ 試穿</label>
+                      <div class="flex justify-between text-[11px] text-[#667369]">
+                        <label for="tryon-slider">滑動對比：原穿搭 ↔ 試穿</label>
                         <span id="tryon-slider-val" class="tabular-nums font-semibold text-[#263d30]">100%</span>
                       </div>
                       <input id="tryon-slider" type="range" min="0" max="100" value="100" class="w-full wd-range">
                     </div>
                   </div>
-
                   <div class="sm:col-span-7 space-y-3">
                     <form id="sizing-form" class="grid grid-cols-2 gap-2.5 text-xs" novalidate>
-                      <div>
-                        <label for="sz-h" class="block text-[11px] text-[#69736a] mb-0.5">身高 (140–200 cm)</label>
-                        <input id="sz-h" type="number" min="140" max="200" value="164" required data-error="err-sz-h" class="wd-input !py-1.5 tabular-nums text-xs">
-                        <div id="err-sz-h" class="wd-error-msg">請輸入 140–200</div>
-                      </div>
-                      <div>
-                        <label for="sz-w" class="block text-[11px] text-[#69736a] mb-0.5">體重 (35–130 kg)</label>
-                        <input id="sz-w" type="number" min="35" max="130" value="54" required data-error="err-sz-w" class="wd-input !py-1.5 tabular-nums text-xs">
-                        <div id="err-sz-w" class="wd-error-msg">請輸入 35–130</div>
-                      </div>
-                      <div>
-                        <label for="sz-s" class="block text-[11px] text-[#69736a] mb-0.5">最合身愛衣肩寬 (cm)</label>
-                        <input id="sz-s" type="number" min="34" max="58" step="0.5" value="41" required class="wd-input !py-1.5 tabular-nums text-xs">
-                      </div>
-                      <div>
-                        <label for="sz-c" class="block text-[11px] text-[#69736a] mb-0.5">最合身愛衣胸寬 (cm)</label>
-                        <input id="sz-c" type="number" min="40" max="72" step="0.5" value="52" required class="wd-input !py-1.5 tabular-nums text-xs">
-                      </div>
+                      <div><label for="sz-h" class="block text-[11px] text-[#667369] mb-0.5">身高 (cm)</label><input id="sz-h" type="number" min="140" max="200" value="164" required class="wd-input !py-1.5 tabular-nums text-xs"></div>
+                      <div><label for="sz-w" class="block text-[11px] text-[#667369] mb-0.5">體重 (kg)</label><input id="sz-w" type="number" min="35" max="130" value="54" required class="wd-input !py-1.5 tabular-nums text-xs"></div>
+                      <div><label for="sz-s" class="block text-[11px] text-[#667369] mb-0.5">最合身愛衣肩寬 (cm)</label><input id="sz-s" type="number" min="34" max="58" step="0.5" value="41" required class="wd-input !py-1.5 tabular-nums text-xs"></div>
+                      <div><label for="sz-c" class="block text-[11px] text-[#667369] mb-0.5">最合身愛衣胸寬 (cm)</label><input id="sz-c" type="number" min="40" max="72" step="0.5" value="52" required class="wd-input !py-1.5 tabular-nums text-xs"></div>
                     </form>
                     <div id="sizing-result" class="rounded-xl p-3.5 bg-[#e4ece1]/75 border border-[#c8d6c4] text-xs space-y-1.5"></div>
-                    <p class="text-[11px] text-[#69736a]">※ 試穿畫面為預設模特示範，尺碼採愛衣平量與品牌表交叉估算（非實測保證）；正式版全身照 24h 自動銷毀。</p>
+                    <p class="text-[11px] text-[#667369]">※ 試穿為視覺示意、尺碼採愛衣平量交叉估算（非實測保證）；正式版全身照 24h 自動銷毀。</p>
                   </div>
                 </div>
               </div>
@@ -664,13 +418,95 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: OUTFIT DIARY, CALENDAR & TRAVEL PLANNER ==================== -->
+    <!-- ==================== VIEW 4: SECONDHAND CIRCULAR SHOP (NEW!) ==================== -->
+    <section id="view-resale" role="tabpanel" aria-labelledby="dtab-resale" hidden class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#efe4d6] text-[#896742]">CIRCULAR WARDROBE · 示範市集</span>
+            <span class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">SECONDHAND MARKET</span>
+          </div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">衣櫥二手循環商店</h2>
+          <p class="text-xs text-[#667369] mt-1">把衣櫥裡不再穿的好衣服一鍵上架變現，同時逛別人的認證穿著紀錄單品，即時計算「買回來能跟舊衣多配幾套」。</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5" role="group" aria-label="二手商店分頁">
+            <button type="button" class="resale-sub-btn sub-pill" data-sub="browse" aria-pressed="true">🛍️ 逛二手好物</button>
+            <button type="button" class="resale-sub-btn sub-pill" data-sub="mine" aria-pressed="false">🏷️ 我的賣場 (<span id="my-listings-count" class="tabular-nums">0</span>)</button>
+          </div>
+          <button type="button" id="btn-resale-quick-sell" class="btn-primary px-4 py-2 text-xs">＋ 從衣櫥挑選上架</button>
+        </div>
+      </div>
+
+      <!-- Circular Impact Strip -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="wd-card p-3.5">
+          <div class="text-[11px] text-[#667369]">二手已回血金額</div>
+          <div id="resale-stat-earned" class="font-editorial text-xl font-bold text-[#263d30] tabular-nums mt-0.5">NT$0</div>
+        </div>
+        <div class="wd-card p-3.5">
+          <div class="text-[11px] text-[#667369]">架上待售中</div>
+          <div id="resale-stat-listed" class="font-editorial text-xl font-bold text-[#9a7448] tabular-nums mt-0.5">0 件</div>
+        </div>
+        <div class="wd-card p-3.5">
+          <div class="text-[11px] text-[#667369]">待整理「想賣」衣櫃</div>
+          <div id="resale-stat-ready" class="font-editorial text-xl font-bold text-[#44634c] tabular-nums mt-0.5">0 件</div>
+        </div>
+      </div>
+
+      <!-- SUB A: BROWSE MARKET -->
+      <div id="resale-browse" class="space-y-4">
+        <div class="wd-card p-4 flex flex-wrap items-center gap-2.5">
+          <input id="resale-search" type="search" class="wd-input !w-full sm:!w-60 text-xs" placeholder="搜尋二手品名、品牌、材質…">
+          <select id="resale-region" class="wd-input !w-auto text-xs">
+            <option value="all">全部出貨地區</option>
+            <option value="台灣">🇹🇼 台灣出貨</option>
+            <option value="美國">🇺🇸 美國出貨</option>
+          </select>
+          <select id="resale-cat" class="wd-input !w-auto text-xs">
+            <option value="all">全部分類</option>
+            <option value="outerwear">外套</option>
+            <option value="top">上衣</option>
+            <option value="bottom">下著</option>
+            <option value="accessory">鞋包配件</option>
+          </select>
+          <select id="resale-sort" class="wd-input !w-auto text-xs">
+            <option value="compat">排序：最搭我的衣櫥</option>
+            <option value="price_asc">排序：價格低 → 高</option>
+            <option value="price_desc">排序：價格高 → 低</option>
+          </select>
+        </div>
+
+        <div id="resale-browse-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- SUB B: MY SELLER CONSOLE -->
+      <div id="resale-mine" hidden class="space-y-5">
+        <div class="wd-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">衣櫥內標記「🏷️ 想賣」或低使用率待上架衣物</h3>
+              <p class="text-xs text-[#667369]">自動帶入你的真實穿著次數與 AI 建議二手售價，點一下即可上架流通</p>
+            </div>
+          </div>
+          <div id="resale-candidates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="wd-card p-5 space-y-3">
+          <h3 class="text-sm font-bold">我已上架的二手商品</h3>
+          <div id="resale-my-active-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: CALENDAR & MULTI-HOME TRAVEL PACKING ==================== -->
     <section id="view-calendar" role="tabpanel" aria-labelledby="dtab-calendar" hidden class="space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">OUTFIT DIARY &amp; PLANNER</div>
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">穿搭日記與日曆</h2>
-          <p class="text-xs text-[#69736a] mt-1">回顧每日穿著紀錄、預排未來一週穿搭或特殊活動造型，並支援 AI 旅行行李規劃。</p>
+          <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">OUTFIT DIARY &amp; TRAVEL</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">穿搭日記與跨家旅行打包</h2>
+          <p class="text-xs text-[#667369] mt-1">依台灣／當地時區即時追蹤每日穿搭，並支援打包後「一鍵將衣物移轉到目的地家衣櫃」。</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="cal-prev" class="btn-secondary px-3 py-1.5 text-xs">← 上個月</button>
@@ -680,115 +516,100 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Interactive Monthly Calendar -->
         <div class="lg:col-span-7 wd-card p-4 sm:p-5">
-          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#69736a] pb-2 border-b border-[#e4dfd5]">
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#667369] pb-2 border-b border-[#e3ddd2]">
             <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
           </div>
           <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 pt-2"></div>
-          <div class="flex items-center gap-4 text-[11px] text-[#69736a] pt-3 mt-3 border-t border-[#e4dfd5]">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#263d30]"></span>已穿著紀錄</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#b18b5e]"></span>未來預排造型</span>
-          </div>
         </div>
 
-        <!-- Selected Date Inspector & Quick Planner -->
         <div class="lg:col-span-5 wd-card p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-[#e4dfd5] pb-3">
+          <div class="flex items-center justify-between border-b border-[#e3ddd2] pb-3">
             <div>
               <div class="text-[11px] font-bold text-[#44634c]">選定日期</div>
               <h3 id="cal-selected-date-title" class="text-lg font-bold tabular-nums"></h3>
             </div>
             <span id="cal-date-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold"></span>
           </div>
-
           <div id="cal-selected-body" class="space-y-3"></div>
         </div>
       </div>
 
-      <!-- P1: AI Travel Capsule & Packing Planner -->
+      <!-- Travel Packing + Multi-Home Transfer -->
       <div class="wd-card p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="text-[11px] font-bold tracking-wider uppercase text-[#44634c]">P1 · AI TRAVEL PACKING PLANNER</div>
-            <h3 class="text-base font-bold mt-0.5">AI 旅行穿搭規劃（只從你可穿衣櫥精選少帶多搭）</h3>
+            <div class="text-[11px] font-bold tracking-wider uppercase text-[#44634c]">MULTI-HOME TRAVEL PACKING</div>
+            <h3 class="text-base font-bold mt-0.5">AI 旅行打包（可一鍵把打包衣物移轉至目的地家）</h3>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <label for="travel-dest" class="visually-hidden">旅行目的地</label>
             <select id="travel-dest" class="wd-input !w-auto !py-1.5 text-xs">
-              <option value="tokyo">東京冬季 · 8–14°C · 4 天</option>
-              <option value="taipei_biz">台北商務出差 · 20°C 有雨 · 3 天</option>
-              <option value="tainan_wknd">台南週末輕旅行 · 27°C 晴 · 2 天</option>
-              <option value="seoul">首爾微涼街拍 · 12–18°C · 4 天</option>
+              <option value="us_la">飛往美國・洛杉磯（4 天）</option>
+              <option value="tw_tpe">返回台灣・台北（4 天）</option>
+              <option value="tokyo">東京冬季出差（4 天）</option>
             </select>
-            <button type="button" id="btn-gen-travel" class="btn-primary px-4 py-2 text-xs">✈ 產生行李清單與每日穿搭</button>
+            <button type="button" id="btn-gen-travel" class="btn-primary px-4 py-2 text-xs">✈ 產生行李與穿搭</button>
           </div>
         </div>
         <div id="travel-output" class="grid grid-cols-1 md:grid-cols-12 gap-4"></div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 5: WARDROBE INTELLIGENCE DASHBOARD ==================== -->
+    <!-- ==================== VIEW 6: WARDROBE INTELLIGENCE & CARE ==================== -->
     <section id="view-insights" role="tabpanel" aria-labelledby="dtab-insights" hidden class="space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">WARDROBE INTELLIGENCE</div>
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">衣櫥數據與使用價值分析</h2>
-          <p class="text-xs text-[#69736a] mt-1">所有統計皆即時來自你的真實衣物與穿搭日曆紀錄，未穿著或未填價格單品會誠實標示，不使用虛構數字。</p>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">衣櫥價值與循環回血分析</h2>
+          <p class="text-xs text-[#667369] mt-1">所有指標由真實衣櫥、日曆與二手售出紀錄即時計算；未填價或未穿單品誠實標示「資料不足」。</p>
         </div>
-        <button type="button" id="btn-export-waste-png" class="btn-primary px-4 py-2 text-xs">📊 匯出 9:16 衣櫥健檢卡 PNG</button>
+        <button type="button" id="btn-export-waste-png" class="btn-primary px-4 py-2 text-xs">📊 匯出 9:16 健檢圖卡（可隱私遮蔽）</button>
       </div>
 
-      <!-- Real Computed KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="wd-card p-4">
-          <div class="text-xs text-[#69736a]">衣櫥總價值（已填價單品）</div>
+          <div class="text-xs text-[#667369]">總衣櫥估值（已填價）</div>
           <div id="ins-total-val" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">NT$0</div>
-          <div id="ins-priced-note" class="text-[11px] text-[#69736a] mt-1"></div>
+          <div id="ins-priced-note" class="text-[11px] text-[#667369] mt-1"></div>
         </div>
         <div class="wd-card p-4">
-          <div class="text-xs text-[#69736a]">累計總穿著次數</div>
-          <div id="ins-total-wears" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">0 次</div>
-          <div id="ins-usage-rate" class="text-[11px] text-[#44634c] mt-1"></div>
+          <div class="text-xs text-[#667369]">二手循環已回血</div>
+          <div id="ins-resale-cash" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">NT$0</div>
+          <div id="ins-net-spend" class="text-[11px] text-[#44634c] mt-1 tabular-nums"></div>
         </div>
         <div class="wd-card p-4">
-          <div class="text-xs text-[#69736a]">平均 Cost Per Wear</div>
+          <div class="text-xs text-[#667369]">真實平均 CPW</div>
           <div id="ins-avg-cpw" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">—</div>
-          <div class="text-[11px] text-[#69736a] mt-1">總價值 ÷ 實際累計穿著</div>
+          <div id="ins-usage-rate" class="text-[11px] text-[#667369] mt-1"></div>
         </div>
         <div class="wd-card p-4">
-          <div class="text-xs text-[#69736a]">個人偏好學習紀錄</div>
-          <div id="ins-feedback-count" class="font-editorial text-2xl font-bold text-[#9a7448] tabular-nums mt-1">0 筆</div>
-          <div id="ins-top-style" class="text-[11px] text-[#69736a] mt-1"></div>
+          <div class="text-xs text-[#667369]">住處分布與偏好回饋</div>
+          <div id="ins-homes-count" class="font-editorial text-2xl font-bold text-[#9a7448] tabular-nums mt-1">0 個家</div>
+          <div id="ins-feedback-note" class="text-[11px] text-[#667369] mt-1"></div>
         </div>
       </div>
 
-      <!-- Color Distribution & Category Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-6 wd-card p-5 space-y-4">
           <h3 class="text-sm font-bold">衣櫥色系分布</h3>
-          <div id="ins-color-bar" class="h-5 rounded-full overflow-hidden flex border border-[#e4dfd5]"></div>
+          <div id="ins-color-bar" class="h-5 rounded-full overflow-hidden flex border border-[#e3ddd2]"></div>
           <div id="ins-color-legend" class="flex flex-wrap gap-2 text-xs"></div>
         </div>
-
         <div class="lg:col-span-6 wd-card p-5 space-y-3">
           <h3 class="text-sm font-bold">衣物種類比例</h3>
           <div id="ins-cat-bars" class="space-y-2.5 text-xs"></div>
         </div>
       </div>
 
-      <!-- Top Worn vs Idle Dust + Laundry & Care -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-4 wd-card p-5 space-y-3">
           <h3 class="text-sm font-bold">最常穿單品 Top 5</h3>
           <div id="ins-top-worn" class="space-y-2 text-xs"></div>
         </div>
-
         <div class="lg:col-span-4 wd-card p-5 space-y-3">
-          <h3 class="text-sm font-bold">長期未穿／低使用率（≤ 1 次）</h3>
+          <h3 class="text-sm font-bold">低使用率單品（≤ 1 次 · 可優先搭或轉賣）</h3>
           <div id="ins-idle-list" class="space-y-2 text-xs"></div>
         </div>
-
         <div class="lg:col-span-4 wd-card p-5 space-y-3">
           <h3 class="text-sm font-bold">🧺 洗衣與衣物保養清單</h3>
           <div id="ins-laundry-list" class="space-y-2 text-xs"></div>
@@ -797,1539 +618,276 @@
     </section>
   </main>
 
-  <!-- Mobile Fixed 5-Tab Bottom Bar (< 768px) -->
-  <nav aria-label="手機版底部導覽" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#fffdf9]/95 backdrop-blur-md border-t border-[#e4dfd5] grid grid-cols-5 h-16" role="tablist" id="mobile-tablist">
-    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[11px]" data-view="home" aria-selected="true">
-      <span class="text-base leading-none" aria-hidden="true">⌂</span><span>首頁</span>
-    </button>
-    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[11px]" data-view="closet" aria-selected="false">
-      <span class="text-base leading-none" aria-hidden="true">♧</span><span>衣櫥</span>
-    </button>
-    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[11px]" data-view="stylist" aria-selected="false">
-      <span class="text-base leading-none" aria-hidden="true">✧</span><span>AI 穿搭</span>
-    </button>
-    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[11px]" data-view="calendar" aria-selected="false">
-      <span class="text-base leading-none" aria-hidden="true">▦</span><span>日曆</span>
-    </button>
-    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[11px]" data-view="insights" aria-selected="false">
-      <span class="text-base leading-none" aria-hidden="true">▥</span><span>分析</span>
-    </button>
+  <!-- Subtle Consumer Footer with Separate Brand Portal Entry -->
+  <footer class="hidden lg:block border-t border-[#e3ddd2] bg-[#f0ebe2]/60 py-5 text-xs text-[#667369]">
+    <div class="max-w-6xl mx-auto px-6 flex items-center justify-between gap-4">
+      <span>Wardrobe Diary 衣櫥日記 v2 · C 端核心永久免費 · 多地點衣櫃與循環二手市集</span>
+      <div class="flex items-center gap-4">
+        <a href="./brand.html" class="font-semibold text-[#263d30] hover:underline">品牌合作中心 (B2B Portal) ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Fixed 6-Tab Bottom Bar (< 1024px) -->
+  <nav aria-label="手機版底部導覽" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#fffdf9]/95 backdrop-blur-md border-t border-[#e3ddd2] grid grid-cols-6 h-16" role="tablist" id="mobile-tablist">
+    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[10px]" data-view="home" aria-selected="true"><span class="text-base leading-none">⌂</span><span>首頁</span></button>
+    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[10px]" data-view="closet" aria-selected="false"><span class="text-base leading-none">♧</span><span>衣櫥</span></button>
+    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[10px]" data-view="stylist" aria-selected="false"><span class="text-base leading-none">✧</span><span>穿搭</span></button>
+    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[10px]" data-view="resale" aria-selected="false"><span class="text-base leading-none">🛍</span><span>二手</span></button>
+    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[10px]" data-view="calendar" aria-selected="false"><span class="text-base leading-none">▦</span><span>日曆</span></button>
+    <button type="button" role="tab" class="mobile-bottom-tab flex flex-col items-center justify-center gap-0.5 text-[10px]" data-view="insights" aria-selected="false"><span class="text-base leading-none">▥</span><span>分析</span></button>
   </nav>
 
-  <!-- ==================== NATIVE MODAL DIALOGS (closedby="any" + fallback) ==================== -->
+  <!-- ==================== NATIVE MODAL DIALOGS ==================== -->
 
-  <!-- 1. AI Smart Batch Add Garment Dialog (Prompt 4) -->
-  <dialog id="dialog-add" class="wd-dialog" closedby="any" aria-labelledby="dialog-add-title">
-    <div class="p-5 border-b border-[#e4dfd5] flex items-center justify-between sticky top-0 bg-[#fffdf9] z-10">
+  <!-- 1. Manage Multiple Homes Dialog (NEW!) -->
+  <dialog id="dialog-homes" class="wd-dialog !max-w-lg" closedby="any" aria-labelledby="dialog-homes-title">
+    <div class="p-5 border-b border-[#e3ddd2] flex items-center justify-between">
       <div>
-        <h2 id="dialog-add-title" class="text-base font-bold">＋ AI 智慧新增衣物（支援多張批次上傳與修改）</h2>
-        <p class="text-xs text-[#69736a]">上傳照片後自動抽取主色並預填欄位，不確定的欄位將標示「未知（請確認）」絕不亂猜</p>
+        <h2 id="dialog-homes-title" class="text-base font-bold">🏠 管理我的多個家（自訂地區衣櫃）</h2>
+        <p class="text-xs text-[#667369]">例如：台灣家、美國家、東京租屋處或公司備用櫃，每個家都會獨立連動當地即時天氣</p>
       </div>
-      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e4dfd5]">✕</button></form>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e3ddd2]">✕</button></form>
     </div>
+    <div class="p-5 space-y-4 max-h-[70dvh] overflow-y-auto">
+      <div id="homes-manage-list" class="space-y-2.5"></div>
+      <form id="form-add-home" class="p-4 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] space-y-3" novalidate>
+        <div class="text-xs font-bold text-[#263d30]">＋ 新增一個自訂的家／衣櫃地點</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="new-home-icon" class="block text-[11px] text-[#667369] mb-1">圖示／國旗</label>
+            <select id="new-home-icon" class="wd-input text-xs">
+              <option value="🇹🇼">🇹🇼 台灣</option>
+              <option value="🇺🇸">🇺🇸 美國</option>
+              <option value="🇯🇵">🇯🇵 日本</option>
+              <option value="🇬🇧">🇬🇧 英國</option>
+              <option value="🏠">🏠 老家／租屋</option>
+              <option value="🏢">🏢 公司備用櫃</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="new-home-name" class="block text-[11px] text-[#667369] mb-1">衣櫃名稱（例：美國・紐約公寓）</label>
+            <input id="new-home-name" type="text" required minlength="2" maxlength="20" data-error="err-home-name" class="wd-input text-xs" placeholder="輸入 2–20 字住處名稱">
+            <div id="err-home-name" class="wd-error-msg">請輸入 2–20 字的名稱</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="new-home-city" class="block text-[11px] text-[#667369] mb-1">連動即時天氣城市</label>
+            <select id="new-home-city" class="wd-input text-xs">
+              <option value="taipei">台北 · 信義區</option>
+              <option value="taichung">台中 · 西區</option>
+              <option value="kaohsiung">高雄 · 左營區</option>
+              <option value="los_angeles">美國 · 洛杉磯</option>
+              <option value="new_york">美國 · 紐約</option>
+              <option value="san_francisco">美國 · 舊金山</option>
+              <option value="tokyo">日本 · 東京</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-home-note" class="block text-[11px] text-[#667369] mb-1">地點備註（選填）</label>
+            <input id="new-home-note" type="text" maxlength="30" class="wd-input text-xs" placeholder="例：冬天常駐／大衣為主">
+          </div>
+        </div>
+        <button type="submit" class="btn-primary w-full py-2 text-xs">建立這個家的衣櫃</button>
+      </form>
+    </div>
+  </dialog>
 
+  <!-- 2. One-Click List Garment to Secondhand Shop Dialog (NEW!) -->
+  <dialog id="dialog-sell" class="wd-dialog !max-w-md" closedby="any" aria-labelledby="dialog-sell-title">
+    <div class="p-5 border-b border-[#e3ddd2] flex items-center justify-between">
+      <h2 id="dialog-sell-title" class="text-base font-bold">🏷️ 一鍵上架至衣櫥二手商店</h2>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e3ddd2]">✕</button></form>
+    </div>
+    <form id="form-sell-item" class="p-5 space-y-3.5 text-xs" novalidate>
+      <input type="hidden" id="sell-item-id">
+      <div id="sell-item-preview" class="p-3 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] flex items-center gap-3"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="sell-condition" class="block text-[11px] text-[#667369] mb-1">衣況分級</label>
+          <select id="sell-condition" class="wd-input text-xs">
+            <option value="new_tag">全新含吊牌</option>
+            <option value="like_new" selected>九五成新（極少穿）</option>
+            <option value="good">九成新（保養良好）</option>
+            <option value="used">八成新（正常痕跡）</option>
+          </select>
+        </div>
+        <div>
+          <label for="sell-price" class="block text-[11px] text-[#667369] mb-1">二手售價 (NT$)</label>
+          <input id="sell-price" type="number" min="100" max="100000" step="10" required data-error="err-sell-price" class="wd-input tabular-nums text-xs">
+          <div id="err-sell-price" class="wd-error-msg">請輸入 NT$100 以上金額</div>
+        </div>
+      </div>
+      <div id="sell-ai-price-hint" class="text-[11px] text-[#44634c] bg-[#e4ece1]/70 rounded-xl px-3 py-2"></div>
+      <div>
+        <label for="sell-note" class="block text-[11px] text-[#667369] mb-1">賣家補充說明（尺寸／實穿心得）</label>
+        <textarea id="sell-note" rows="2" maxlength="120" class="wd-input text-xs" placeholder="例：衣櫃紀錄僅穿 1 次，版型偏寬鬆很好搭…"></textarea>
+      </div>
+      <p class="text-[11px] text-[#667369]">上架後該單品狀態會自動轉為「🛍️ 二手上架中」，並從你的每日 AI 穿搭推薦中暫時排除。</p>
+      <button type="submit" class="btn-primary w-full py-2.5 text-xs">確認上架至二手循環商店</button>
+    </form>
+  </dialog>
+
+  <!-- 3. Batch & Single Add Garment Dialog -->
+  <dialog id="dialog-add" class="wd-dialog" closedby="any" aria-labelledby="dialog-add-title">
+    <div class="p-5 border-b border-[#e3ddd2] flex items-center justify-between sticky top-0 bg-[#fffdf9] z-10">
+      <div>
+        <h2 id="dialog-add-title" class="text-base font-bold">＋ 新增衣物至指定住處衣櫃（支援多張批次）</h2>
+        <p class="text-xs text-[#667369]">上傳照片自動本機抽色並建立可修改草稿，不確定欄位標示「未知（請確認）」</p>
+      </div>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e3ddd2]">✕</button></form>
+    </div>
     <div class="p-5 space-y-5 max-h-[72dvh] overflow-y-auto">
-      <!-- Multi-Photo Drop/Select Zone -->
-      <div class="rounded-2xl border-2 border-dashed border-[#c9d2c7] bg-[#f7f4ee] p-4 text-center space-y-2">
+      <div class="rounded-2xl border-2 border-dashed border-[#c9d2c7] bg-[#f7f4ee] p-4 text-center">
         <label for="batch-photo-input" class="cursor-pointer block space-y-1">
-          <div class="text-sm font-bold text-[#263d30]">📷 選擇多張衣物照片批次建檔（選填）</div>
-          <div class="text-xs text-[#69736a]">支援手機拍照或相簿多選，自動本機抽色並建立可編輯草稿列</div>
+          <div class="text-sm font-bold text-[#263d30]">📷 選擇多張衣物照片批次建檔</div>
+          <div class="text-xs text-[#667369]">自動放入你目前選擇的家，每件都可立即微調分類與名稱</div>
           <input id="batch-photo-input" type="file" accept="image/*" multiple class="visually-hidden">
         </label>
       </div>
-
-      <!-- Batch Draft Queue -->
       <div id="batch-draft-wrap" class="hidden space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-[#263d30]">批次辨識草稿（每一項都可直接修改分類與標籤）</h3>
-          <button type="button" id="btn-save-batch" class="btn-primary px-4 py-1.5 text-xs">全部加入我的衣櫥</button>
+          <h3 class="text-xs font-bold text-[#263d30]">批次草稿（請確認分類）</h3>
+          <button type="button" id="btn-save-batch" class="btn-primary px-4 py-1.5 text-xs">全部加入衣櫥</button>
         </div>
         <div id="batch-draft-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- Single Manual Quick Add Form -->
-      <form id="form-single-add" class="space-y-3 pt-3 border-t border-[#e4dfd5]" novalidate>
+      <form id="form-single-add" class="space-y-3 pt-3 border-t border-[#e3ddd2]" novalidate>
         <div class="text-xs font-bold text-[#44634c]">或快速新增單件衣物</div>
-        <div>
-          <label for="add-name" class="block text-xs font-medium mb-0.5">衣物名稱</label>
-          <span id="hint-add-name" class="block text-[11px] text-[#69736a] mb-1">2–30 字，例：柔霧灰純棉針織開襟衫</span>
-          <input id="add-name" type="text" required minlength="2" maxlength="30" aria-describedby="hint-add-name" data-error="err-add-name" class="wd-input" placeholder="輸入單品名稱">
-          <div id="err-add-name" class="wd-error-msg"><span role="img" aria-label="錯誤">⚠️</span> 請輸入至少 2 個字的單品名稱。</div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label for="add-cat" class="block text-xs font-medium mb-1">種類</label>
-            <select id="add-cat" class="wd-input text-xs">
-              <option value="outerwear">外套</option><option value="top">上衣</option><option value="bottom">下著</option><option value="accessory">鞋包配件</option>
-            </select>
+            <label for="add-home" class="block text-xs font-medium mb-1">放置在哪一個家？</label>
+            <select id="add-home" class="wd-input text-xs"></select>
           </div>
           <div>
-            <label for="add-sil" class="block text-xs font-medium mb-1">版型</label>
-            <select id="add-sil" class="wd-input text-xs">
-              <option value="trench">風衣</option><option value="blazer">西裝外套</option><option value="windbreaker">防風外套</option>
-              <option value="cardigan">針織開襟衫</option><option value="shirt">襯衫</option><option value="tee">T-Shirt / 衛衣</option>
-              <option value="trousers">寬褲 / 西裝褲</option><option value="jeans">直筒牛仔褲</option><option value="boots">靴子 / 鞋履</option><option value="bag">通勤包</option>
-            </select>
-          </div>
-          <div>
-            <label for="add-season" class="block text-xs font-medium mb-1">適合季節</label>
-            <select id="add-season" class="wd-input text-xs">
-              <option value="四季">四季</option><option value="春秋">春秋</option><option value="夏季">夏季</option><option value="冬季">冬季</option>
-            </select>
+            <label for="add-name" class="block text-xs font-medium mb-1">衣物名稱 (2–30 字)</label>
+            <input id="add-name" type="text" required minlength="2" maxlength="30" data-error="err-add-name" class="wd-input text-xs" placeholder="例：卡其防潑水風衣">
+            <div id="err-add-name" class="wd-error-msg">請輸入 2–30 字名稱</div>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div>
-            <label for="add-color" class="block text-xs font-medium mb-1">代表色</label>
-            <input id="add-color" type="color" value="#C8B294" class="w-full h-9 rounded-xl border border-[#d8d3c8] bg-[#f7f4ee] p-1 cursor-pointer">
-          </div>
-          <div>
-            <label for="add-fabric" class="block text-xs font-medium mb-1">材質</label>
-            <input id="add-fabric" type="text" value="純棉" maxlength="20" class="wd-input text-xs">
-          </div>
-          <div>
-            <label for="add-price" class="block text-xs font-medium mb-1">購入價 (選填)</label>
-            <input id="add-price" type="number" min="0" max="200000" placeholder="未填則不計入估算" class="wd-input text-xs tabular-nums">
-          </div>
-          <div>
-            <label for="add-care" class="block text-xs font-medium mb-1">洗滌保養</label>
-            <select id="add-care" class="wd-input text-xs">
-              <option value="機洗裝袋">機洗裝袋</option><option value="手洗平放陰乾">手洗平放陰乾</option><option value="建議乾洗">建議乾洗</option><option value="防潑水擦拭">防潑水擦拭</option>
-            </select>
-          </div>
+          <div><label for="add-cat" class="block text-xs font-medium mb-1">種類</label><select id="add-cat" class="wd-input text-xs"><option value="outerwear">外套</option><option value="top">上衣</option><option value="bottom">下著</option><option value="accessory">鞋包配件</option></select></div>
+          <div><label for="add-sil" class="block text-xs font-medium mb-1">版型</label><select id="add-sil" class="wd-input text-xs"><option value="trench">風衣</option><option value="blazer">西裝外套</option><option value="windbreaker">防風外套</option><option value="cardigan">針織開襟衫</option><option value="shirt">襯衫</option><option value="tee">T-Shirt / 衛衣</option><option value="trousers">寬褲 / 西裝褲</option><option value="jeans">牛仔褲</option><option value="boots">靴子 / 鞋</option><option value="bag">通勤包</option></select></div>
+          <div><label for="add-color" class="block text-xs font-medium mb-1">代表色</label><input id="add-color" type="color" value="#C8B294" class="w-full h-9 rounded-xl border border-[#d8d3c8] bg-[#f7f4ee] p-1"></div>
+          <div><label for="add-price" class="block text-xs font-medium mb-1">購入價 (選填)</label><input id="add-price" type="number" min="0" max="200000" placeholder="未填不估算" class="wd-input text-xs tabular-nums"></div>
         </div>
         <div class="flex items-center justify-between pt-2">
           <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="add-wp" type="checkbox" class="accent-[#263d30]"> 防潑水／防風</label>
-          <button type="submit" class="btn-primary px-5 py-2 text-xs">儲存並加入衣櫥</button>
+          <button type="submit" class="btn-primary px-5 py-2 text-xs">加入衣櫥</button>
         </div>
       </form>
     </div>
   </dialog>
 
-  <!-- 2. Garment Detail & Edit Dialog -->
+  <!-- 4. Garment Detail, Move Home & Edit Dialog -->
   <dialog id="dialog-detail" class="wd-dialog !max-w-lg" closedby="any" aria-labelledby="dialog-detail-title">
-    <div class="p-5 border-b border-[#e4dfd5] flex items-center justify-between">
-      <h2 id="dialog-detail-title" class="text-base font-bold">衣物詳細資訊與編輯</h2>
-      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e4dfd5]">✕</button></form>
+    <div class="p-5 border-b border-[#e3ddd2] flex items-center justify-between">
+      <h2 id="dialog-detail-title" class="text-base font-bold">衣物詳情、跨家移轉與轉賣</h2>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e3ddd2]">✕</button></form>
     </div>
     <form id="form-edit-item" class="p-5 space-y-3.5 text-xs" novalidate>
       <input type="hidden" id="edit-id">
       <div class="flex items-center gap-4">
-        <div id="edit-preview" class="p-2 rounded-2xl bg-[#f7f4ee] border border-[#e4dfd5] shrink-0"></div>
+        <div id="edit-preview" class="p-2 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] shrink-0"></div>
         <div class="flex-1 space-y-2">
-          <div>
-            <label for="edit-name" class="block text-[11px] text-[#69736a] mb-0.5">單品名稱</label>
-            <input id="edit-name" type="text" required minlength="2" maxlength="30" class="wd-input text-xs">
-          </div>
+          <div><label for="edit-name" class="block text-[11px] text-[#667369]">名稱</label><input id="edit-name" type="text" required minlength="2" maxlength="30" class="wd-input text-xs"></div>
           <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="edit-status" class="block text-[11px] text-[#69736a] mb-0.5">使用狀態</label>
+            <div><label for="edit-home" class="block text-[11px] text-[#667369]">所在住處（跨家移轉）</label><select id="edit-home" class="wd-input text-xs"></select></div>
+            <div><label for="edit-status" class="block text-[11px] text-[#667369]">使用狀態</label>
               <select id="edit-status" class="wd-input text-xs">
-                <option value="available">✓ 可穿</option>
-                <option value="laundry">🧺 待洗</option>
-                <option value="dryclean">🧼 送洗中</option>
-                <option value="lent">🤝 已借出</option>
-                <option value="stored">📦 換季收納</option>
-                <option value="resale">🏷️ 考慮轉售</option>
+                <option value="available">✓ 可穿</option><option value="laundry">🧺 待洗</option><option value="dryclean">🧼 送洗中</option>
+                <option value="lent">🤝 已借出</option><option value="stored">📦 換季收納</option><option value="resale">🏷️ 考慮轉售</option>
               </select>
             </div>
-            <div>
-              <label for="edit-price" class="block text-[11px] text-[#69736a] mb-0.5">購入價 (NT$)</label>
-              <input id="edit-price" type="number" min="0" max="200000" class="wd-input text-xs tabular-nums">
-            </div>
           </div>
         </div>
       </div>
-
-      <div class="grid grid-cols-3 gap-2.5">
-        <div>
-          <label for="edit-fabric" class="block text-[11px] text-[#69736a] mb-0.5">材質</label>
-          <input id="edit-fabric" type="text" class="wd-input text-xs">
-        </div>
-        <div>
-          <label for="edit-season" class="block text-[11px] text-[#69736a] mb-0.5">季節</label>
-          <select id="edit-season" class="wd-input text-xs">
-            <option value="四季">四季</option><option value="春秋">春秋</option><option value="夏季">夏季</option><option value="冬季">冬季</option>
-          </select>
-        </div>
-        <div>
-          <label for="edit-care" class="block text-[11px] text-[#69736a] mb-0.5">保養方式</label>
-          <input id="edit-care" type="text" class="wd-input text-xs">
-        </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div><label for="edit-price" class="block text-[11px] text-[#667369]">購入價</label><input id="edit-price" type="number" min="0" max="200000" class="wd-input text-xs tabular-nums"></div>
+        <div><label for="edit-fabric" class="block text-[11px] text-[#667369]">材質</label><input id="edit-fabric" type="text" class="wd-input text-xs"></div>
+        <div><label for="edit-care" class="block text-[11px] text-[#667369]">保養方式</label><input id="edit-care" type="text" class="wd-input text-xs"></div>
       </div>
-
-      <div id="edit-history-box" class="p-3 rounded-xl bg-[#f7f4ee] border border-[#e4dfd5] space-y-1"></div>
-
-      <div class="flex items-center justify-between pt-2 border-t border-[#e4dfd5]">
-        <button type="button" id="btn-delete-item" class="px-3.5 py-2 rounded-full text-xs font-semibold text-[#b54035] border border-[#e7c4c0] hover:bg-[#faeae8]">刪除單品</button>
+      <div id="edit-history-box" class="p-3 rounded-xl bg-[#f7f4ee] border border-[#e3ddd2] space-y-1"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e3ddd2]">
+        <div class="flex gap-2">
+          <button type="button" id="btn-detail-sell" class="btn-secondary px-3 py-2 text-xs">🏷️ 上架二手店</button>
+          <button type="button" id="btn-delete-item" class="px-3 py-2 rounded-full text-xs font-semibold text-[#b54035] border border-[#e7c4c0]">刪除</button>
+        </div>
         <button type="submit" class="btn-primary px-5 py-2 text-xs">儲存修改</button>
       </div>
     </form>
   </dialog>
 
-  <!-- 3. 90-Second Starter Capsule Dialog -->
+  <!-- 5. 90s Capsule Dialog -->
   <dialog id="dialog-capsule" class="wd-dialog" closedby="any" aria-labelledby="dialog-capsule-title">
-    <div class="p-5 border-b border-[#e4dfd5] flex items-center justify-between sticky top-0 bg-[#fffdf9] z-10">
+    <div class="p-5 border-b border-[#e3ddd2] flex items-center justify-between sticky top-0 bg-[#fffdf9] z-10">
       <div>
         <h2 id="dialog-capsule-title" class="text-base font-bold">⚡ 90 秒快速入門膠囊衣櫃</h2>
-        <p class="text-xs text-[#69736a]">新手不必先拍照！勾選 3–5 件衣櫥常見基本款就能立即體驗 AI 穿搭</p>
+        <p class="text-xs text-[#667369]">含台灣家與美國家常見基本款（標示「示範單品」），勾選即可立即體驗</p>
       </div>
-      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e4dfd5]">✕</button></form>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e3ddd2]">✕</button></form>
     </div>
     <div id="capsule-grid" class="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[58dvh] overflow-y-auto"></div>
-    <div class="p-4 border-t border-[#e4dfd5] flex items-center justify-between">
-      <span id="capsule-count-label" class="text-xs text-[#69736a]"></span>
-      <form method="dialog"><button type="submit" class="btn-primary px-5 py-2 text-xs">完成並更新推薦</button></form>
+    <div class="p-4 border-t border-[#e3ddd2] flex items-center justify-between">
+      <span id="capsule-count-label" class="text-xs text-[#667369]"></span>
+      <form method="dialog"><button type="submit" class="btn-primary px-5 py-2 text-xs">完成</button></form>
     </div>
   </dialog>
 
-  <!-- 4. Shareable 9:16 PNG Card Dialog -->
+  <!-- 6. Shareable 9:16 PNG Dialog with Privacy Toggles -->
   <dialog id="dialog-share" class="wd-dialog !max-w-md" closedby="any" aria-labelledby="dialog-share-title">
-    <div class="p-4 border-b border-[#e4dfd5] flex items-center justify-between">
+    <div class="p-4 border-b border-[#e3ddd2] flex items-center justify-between">
       <h2 id="dialog-share-title" class="text-sm font-bold">9:16 分享圖卡預覽</h2>
-      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e4dfd5]">✕</button></form>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e3ddd2]">✕</button></form>
     </div>
-    <div class="p-5 flex flex-col items-center gap-4">
-      <canvas id="share-canvas" width="540" height="840" class="w-full max-w-[300px] rounded-2xl border border-[#e4dfd5] shadow"></canvas>
+    <div class="p-5 flex flex-col items-center gap-3">
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="share-hide-price" type="checkbox" class="accent-[#263d30]"> 隱藏單品價格</label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="share-hide-loc" type="checkbox" class="accent-[#263d30]"> 隱藏住處地點</label>
+      </div>
+      <canvas id="share-canvas" width="540" height="840" class="w-full max-w-[290px] rounded-2xl border border-[#e3ddd2] shadow"></canvas>
       <button type="button" id="btn-download-png" class="btn-primary w-full py-2.5 text-xs">↓ 下載 PNG 圖卡</button>
     </div>
   </dialog>
 
-  <!-- 5. Settings, Privacy, Data Export & Business Transparency Dialog -->
+  <!-- 7. Settings, Privacy & Data Export Dialog -->
   <dialog id="dialog-settings" class="wd-dialog !max-w-lg" closedby="any" aria-labelledby="dialog-settings-title">
-    <div class="p-5 border-b border-[#e4dfd5] flex items-center justify-between">
-      <h2 id="dialog-settings-title" class="text-base font-bold">⚙ 設定、隱私保護與資料管理</h2>
-      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e4dfd5]">✕</button></form>
+    <div class="p-5 border-b border-[#e3ddd2] flex items-center justify-between">
+      <h2 id="dialog-settings-title" class="text-base font-bold">⚙ 設定、隱私保護與個人資料管理</h2>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-full border border-[#e3ddd2]">✕</button></form>
     </div>
     <div class="p-5 space-y-4 text-xs leading-relaxed">
-      <div class="p-3.5 rounded-2xl bg-[#f7f4ee] border border-[#e4dfd5] space-y-1.5">
-        <div class="font-bold text-[#263d30]">🛡️ 隱私與照片處理承諾</div>
+      <div class="p-3.5 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] space-y-1.5">
+        <div class="font-bold text-[#263d30]">🛡️ 四大資料與合規承諾</div>
         <ul class="list-disc pl-4 text-[#586258] space-y-1">
-          <li>目前為本機瀏覽器示範版，你上傳的衣物照片與截圖僅留在本機記憶體／瀏覽器中，不會傳送至第三方伺服器。</li>
-          <li>正式上線版本承諾：全身試穿照 24 小時自動銷毀、社群截圖僅私有向量比對不公開、不作共用 AI 訓練。</li>
-          <li>清楚區分真實紀錄與示範功能（天氣 API、AI 去背與虛擬試穿目前標示為示範模式）。</li>
+          <li><strong>全身照 24h 自動銷毀</strong>：正式版僅保留去識別尺寸校準值，不作共用訓練。</li>
+          <li><strong>社群截圖私有隔離</strong>：上傳截圖僅供個人比對，絕不公開上架。</li>
+          <li><strong>授權商品來源與透明贊助</strong>：70/30 隔離、相容度 ≥ 0.75、清楚標示「合作贊助」。</li>
+          <li><strong>真實天氣 vs 示範功能</strong>：即時天氣來自 Open-Meteo 公開 API；AI 試穿與二手金流目前為本機示範模式。</li>
         </ul>
       </div>
-
       <div class="space-y-2">
-        <div class="font-bold text-[#263d30]">📦 個人資料自主權（匯出／重設／清除）</div>
+        <div class="font-bold text-[#263d30]">📦 個人資料自主權</div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" id="btn-export-json" class="btn-secondary px-4 py-2 text-xs">↓ 匯出我的衣櫥 JSON</button>
-          <button type="button" id="btn-reset-demo" class="btn-secondary px-4 py-2 text-xs">↺ 重設預設示範衣櫥</button>
-          <button type="button" id="btn-clear-all" class="px-4 py-2 rounded-full text-xs font-semibold text-[#b54035] border border-[#e7c4c0] hover:bg-[#faeae8]">🗑 清空全部個人資料</button>
+          <button type="button" id="btn-export-json" class="btn-secondary px-4 py-2 text-xs">↓ 匯出 JSON 備份</button>
+          <button type="button" id="btn-reset-demo" class="btn-secondary px-4 py-2 text-xs">↺ 重設預設示範資料</button>
+          <button type="button" id="btn-clear-all" class="px-4 py-2 rounded-full text-xs font-semibold text-[#b54035] border border-[#e7c4c0]">🗑 清空全部個人資料</button>
         </div>
       </div>
-
-      <div class="p-3.5 rounded-2xl bg-[#efeae0] border border-[#e4dfd5] text-[#586258]">
-        <strong class="text-[#263d30]">商業化原則：</strong>核心數位衣櫥與每日穿搭以消費者體驗為先，不提前置廣告或暗黑試用扣款；後續進階 AI 個人造型與品牌合作僅在對使用者有實際價值時才透明標示呈現。
+      <div class="pt-2 border-t border-[#e3ddd2] flex items-center justify-between">
+        <span class="text-[#667369]">你是台灣服飾品牌或選物店？</span>
+        <a href="./brand.html" class="btn-secondary px-4 py-1.5 text-xs">前往品牌合作中心 ↗</a>
       </div>
     </div>
   </dialog>
 
-  <!-- Toast -->
-  <div id="wd-toast" class="fixed bottom-20 md:bottom-6 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl text-xs font-semibold text-white shadow-xl bg-[#263d30]"></div>
-
-  <script>
-    (() => {
-      const STORAGE_KEY = 'wardrobe_diary_v3_pro_state';
-      const TODAY_ISO = '2026-12-29';
-
-      const IMG_ASSETS = {
-        east_trench: './assets/east_trench.jpg',
-        daan_knit: './assets/daan_knit.jpg',
-        xinyi_blazer: './assets/xinyi_blazer.jpg',
-        tryon_base: './assets/tryon_base.jpg',
-        tryon_trench: './assets/tryon_trench.jpg',
-        tryon_knit: './assets/tryon_knit.jpg',
-        tryon_blazer: './assets/tryon_blazer.jpg'
-      };
-
-      const STATUS_META = {
-        available: { label: '可穿', short: '✓ 可穿', bg: '#e4ece1', color: '#263d30' },
-        laundry: { label: '待洗', short: '🧺 待洗', bg: '#f5eadb', color: '#9a7448' },
-        dryclean: { label: '送洗中', short: '🧼 送洗', bg: '#e8edf1', color: '#465c70' },
-        lent: { label: '已借出', short: '🤝 借出', bg: '#ede9f2', color: '#5b4b75' },
-        stored: { label: '換季收納', short: '📦 收納', bg: '#eceae4', color: '#69736a' },
-        resale: { label: '考慮轉售', short: '🏷️ 轉售', bg: '#faeae8', color: '#b54035' }
-      };
-
-      const CAT_LABELS = { outerwear: '外套', top: '上衣', bottom: '下著', accessory: '鞋包配件' };
-
-      const CAPSULE_TEMPLATES = [
-        { id: 'c1', name: '高支棉純白寬鬆襯衫', category: 'top', silhouette: 'shirt', color: '#F5F4F0', colorName: '純白', fabric: '100% 純棉', season: '四季', style: 'minimal', price: 1180, wears: 12, status: 'available', care: '機洗裝袋', waterproof: false, breathable: true, favorite: true },
-        { id: 'c2', name: '垂墜感深海藍落地寬褲', category: 'bottom', silhouette: 'trousers', color: '#243144', colorName: '深海藍', fabric: '抗皺西裝料', season: '四季', style: 'minimal', price: 1580, wears: 15, status: 'available', care: '機洗裝袋', waterproof: false, breathable: true, favorite: true },
-        { id: 'c3', name: '防潑水霧黑機車連帽外套', category: 'outerwear', silhouette: 'windbreaker', color: '#2E3238', colorName: '霧黑', fabric: '防潑水機能尼龍', season: '春秋', style: 'minimal', price: 2480, wears: 9, status: 'available', care: '防潑水擦拭', waterproof: true, breathable: true, favorite: false },
-        { id: 'c4', name: '280g 重磅米白素面短 T', category: 'top', silhouette: 'tee', color: '#EFECE4', colorName: '米白', fabric: '重磅純棉', season: '四季', style: 'relaxed', price: 690, wears: 18, status: 'available', care: '機洗裝袋', waterproof: false, breathable: true, favorite: true },
-        { id: 'c5', name: '中腰復古藍直筒牛仔褲', category: 'bottom', silhouette: 'jeans', color: '#4B698A', colorName: '丹寧藍', fabric: '純棉丹寧', season: '四季', style: 'relaxed', price: 1680, wears: 10, status: 'available', care: '反面冷水機洗', waterproof: false, breathable: false, favorite: false },
-        { id: 'c6', name: '防潑水霧面切爾西短靴', category: 'accessory', silhouette: 'boots', color: '#2A2624', colorName: '深黑', fabric: '防潑水皮革', season: '冬季', style: 'minimal', price: 2890, wears: 8, status: 'available', care: '乾布擦拭上油', waterproof: true, breathable: false, favorite: true },
-        { id: 'c7', name: '柔霧灰微寬版圓領衛衣', category: 'top', silhouette: 'tee', color: '#9BA0A6', colorName: '霧灰', fabric: '棉混紡刷毛', season: '冬季', style: 'relaxed', price: 1280, wears: 1, status: 'laundry', care: '機洗裝袋', waterproof: false, breathable: false, favorite: false },
-        { id: 'c8', name: '焦糖皮革通勤斜背包', category: 'accessory', silhouette: 'bag', color: '#8C5332', colorName: '焦糖棕', fabric: '植鞣牛皮', season: '四季', style: 'smart', price: 3200, wears: 14, status: 'available', care: '防潮收納', waterproof: true, breathable: true, favorite: true },
-        { id: 'c9', name: '橄欖綠亞麻寬鬆長袖襯衫', category: 'top', silhouette: 'shirt', color: '#60755F', colorName: '橄欖綠', fabric: '棉麻混紡', season: '春秋', style: 'relaxed', price: 1390, wears: 0, status: 'available', care: '手洗平放陰乾', waterproof: false, breathable: true, favorite: false },
-        { id: 'c10', name: '燕麥色粗針織開襟毛衣', category: 'outerwear', silhouette: 'cardigan', color: '#D7C8B4', colorName: '燕麥色', fabric: '美麗諾羊毛混紡', season: '冬季', style: 'relaxed', price: 1890, wears: 4, status: 'dryclean', care: '建議乾洗', waterproof: false, breathable: true, favorite: false },
-        { id: 'c11', name: '卡其防潑水中長版風衣', category: 'outerwear', silhouette: 'trench', color: '#C8B294', colorName: '卡其', fabric: '防潑水斜紋棉', season: '春秋', style: 'smart', price: 3480, wears: 0, status: 'available', care: '建議乾洗', waterproof: true, breathable: true, favorite: false },
-        { id: 'c12', name: '象牙白亞麻打褶寬褲', category: 'bottom', silhouette: 'trousers', color: '#EAE4D8', colorName: '象牙白', fabric: '亞麻混紡', season: '夏季', style: 'smart', price: 1480, wears: 1, status: 'available', care: '手洗平放陰乾', waterproof: false, breathable: true, favorite: false }
-      ];
-
-      const DEFAULT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c12'];
-
-      const WEATHER_DATA = {
-        plum_rain: { label: '梅雨陣雨', temp: '22°C', feel: '21°C', humidity: '88%', rain: '80%', needWp: true, tip: '高濕度且易降雨，優先配搭防潑水外層與透氣內搭。' },
-        cloudy_mild: { label: '多雲微涼', temp: '24°C', feel: '23°C', humidity: '66%', rain: '20%', needWp: false, tip: '體感舒適有早晚溫差，適合輕外罩與俐落長褲層次。' },
-        summer_ac: { label: '盛夏強冷氣', temp: '33°C', feel: '36°C', humidity: '75%', rain: '15%', needWp: false, tip: '戶外炎熱室內冷氣強，以透氣純棉上衣配輕薄防風層最實用。' },
-        winter_wind: { label: '東北季風濕冷', temp: '15°C', feel: '12°C', humidity: '82%', rain: '65%', needWp: true, tip: '濕冷風大，防風防潑水表層搭配暖色調配件更顯精神。' }
-      };
-
-      const CITY_LABELS = { taipei: '台北信義', hsinchu: '新竹竹北', taichung: '台中西區', tainan: '台南中西', kaohsiung: '高雄左營' };
-      const OCCASION_LABELS = { commute: '日常通勤', scooter: '機車防風', business: '商務會議', weekend: '週末約會' };
-
-      const SHOP_PRESETS = {
-        east_trench: {
-          title: '台北東區風衣街拍', imageKey: 'east_trench',
-          garments: [
-            { label: '卡其防潑水中長版風衣', category: 'outerwear', silhouette: 'trench', color: '#C8B294', box: { left: 28, top: 28, width: 44, height: 46 } },
-            { label: '純白寬鬆襯衫', category: 'top', silhouette: 'shirt', color: '#F5F4F0', box: { left: 43, top: 30, width: 15, height: 19 } },
-            { label: '深海藍落地寬褲', category: 'bottom', silhouette: 'trousers', color: '#243144', box: { left: 40, top: 50, width: 22, height: 42 } }
-          ]
-        },
-        daan_knit: {
-          title: '大安區咖啡廳針織街拍', imageKey: 'daan_knit',
-          garments: [
-            { label: '燕麥色針織開襟毛衣', category: 'outerwear', silhouette: 'cardigan', color: '#D7C8B4', box: { left: 32, top: 35, width: 34, height: 29 } },
-            { label: '米白重磅短 T', category: 'top', silhouette: 'tee', color: '#EFECE4', box: { left: 43, top: 37, width: 14, height: 17 } },
-            { label: '復古藍直筒牛仔褲', category: 'bottom', silhouette: 'jeans', color: '#4B698A', box: { left: 38, top: 54, width: 22, height: 38 } }
-          ]
-        },
-        xinyi_blazer: {
-          title: '信義區商務西外街拍', imageKey: 'xinyi_blazer',
-          garments: [
-            { label: '陶土棕俐落西裝外套', category: 'outerwear', silhouette: 'blazer', color: '#A65437', box: { left: 30, top: 28, width: 37, height: 32 } },
-            { label: '純白襯衫', category: 'top', silhouette: 'shirt', color: '#F5F4F0', box: { left: 43, top: 29, width: 14, height: 18 } },
-            { label: '深海藍西裝寬褲', category: 'bottom', silhouette: 'trousers', color: '#243144', box: { left: 37, top: 48, width: 23, height: 40 } }
-          ]
-        }
-      };
-
-      const TRYON_PRODUCTS = [
-        { id: 'tp_trench', name: '防潑水抗皺卡其風衣（示範款）', imageKey: 'tryon_trench', sizes: [{ size: 'S', s: 39.5, c: 50 }, { size: 'M', s: 42, c: 54 }, { size: 'L', s: 44.5, c: 58 }] },
-        { id: 'tp_knit', name: '燕麥色粗針織開襟衫（示範款）', imageKey: 'tryon_knit', sizes: [{ size: 'S', s: 40, c: 51 }, { size: 'M', s: 42.5, c: 55 }, { size: 'L', s: 45, c: 59 }] },
-        { id: 'tp_blazer', name: '陶土棕俐落西裝外套（示範款）', imageKey: 'tryon_blazer', sizes: [{ size: 'S', s: 39, c: 49 }, { size: 'M', s: 41.5, c: 53 }, { size: 'L', s: 44, c: 57 }] }
-      ];
-
-      function createDefaultState() {
-        return {
-          wardrobe: CAPSULE_TEMPLATES.filter(i => DEFAULT_IDS.includes(i.id)).map(i => ({ ...i })),
-          calendar: {
-            '2026-12-27': { itemIds: ['c3', 'c4', 'c5', 'c6'], note: '週末雨天咖啡廳', status: 'worn', weather: 'plum_rain' },
-            '2026-12-28': { itemIds: ['c3', 'c1', 'c2', 'c8'], note: '週一信義區通勤', status: 'worn', weather: 'cloudy_mild' },
-            '2026-12-30': { itemIds: ['c3', 'c9', 'c2', 'c8'], note: '預排：年終簡報日', status: 'planned', weather: 'cloudy_mild' }
-          },
-          savedOutfits: [
-            { id: 'so_1', name: '台北雨天不敗通勤組', itemIds: ['c3', 'c1', 'c2', 'c6'] },
-            { id: 'so_2', name: '週末寬鬆丹寧日常', itemIds: ['c4', 'c5', 'c8'] }
-          ],
-          feedback: { likes: ['minimal'], dislikes: [], totalCount: 2 },
-          city: 'taipei',
-          weather: 'plum_rain',
-          occasion: 'commute',
-          stylePref: 'minimal',
-          includeId: '',
-          excludeId: '',
-          homeSeed: 0,
-          stySeed: 0,
-          activeView: 'home',
-          stylistSub: 'recommend',
-          closetCat: 'all',
-          closetStatus: 'all',
-          closetSort: 'newest',
-          closetSearch: '',
-          builderSlots: { outerwear: 'c3', top: 'c1', bottom: 'c2', accessory: 'c8' },
-          calYear: 2026,
-          calMonth: 11, // 0-indexed -> December
-          calSelectedDate: TODAY_ISO,
-          shopPreset: 'east_trench',
-          tryOnProdId: 'tp_trench',
-          tryOnSlider: 100,
-          priorityBoostIds: []
-        };
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createDefaultState();
-          return { ...createDefaultState(), ...JSON.parse(raw) };
-        } catch {
-          return createDefaultState();
-        }
-      }
-
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-      }
-
-      let state = loadState();
-      let current3Outfits = [];
-      let uploadedShopUrl = null;
-      let uploadedShopColors = null;
-      let batchDrafts = [];
-
-      // =======================================================================
-      // HELPERS: SVG GARMENTS, COLOR MATCH, TOAST, ACCESSIBILITY
-      // =======================================================================
-      function shadeHex(hex, amt) {
-        const n = parseInt((hex || '#C8B294').replace('#', ''), 16);
-        const r = Math.min(255, Math.max(0, (n >> 16) + amt));
-        const g = Math.min(255, Math.max(0, ((n >> 8) & 255) + amt));
-        const b = Math.min(255, Math.max(0, (n & 255) + amt));
-        return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
-      }
-
-      function renderGarmentVisual(item, sizeClass = 'w-14 h-14') {
-        if (!item) return `<div class="${sizeClass} rounded-xl bg-[#f0ebe2] flex items-center justify-center text-[11px] text-[#69736a]">無</div>`;
-        if (item.photoUrl) {
-          return `<img src="${item.photoUrl}" alt="${item.name}" class="${sizeClass} rounded-xl object-cover shrink-0 border border-[#e4dfd5]">`;
-        }
-        const c = item.color || '#C8B294', d = shadeHex(c, -26), l = shadeHex(c, 16), st = 'rgba(32,40,32,0.28)';
-        let p = '';
-        switch (item.silhouette) {
-          case 'trench': p = `<path d="M34 18 L50 14 L66 18 L82 32 L74 62 L66 60 L69 38 L67 86 L33 86 L31 38 L34 60 L26 62 L18 32 Z" fill="${c}" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/><path d="M38 17 L50 35 L62 17" fill="${l}" stroke="${st}" stroke-width="1.2"/><rect x="32" y="51" width="36" height="5" rx="1.5" fill="${d}"/>`; break;
-          case 'blazer': p = `<path d="M33 18 L50 15 L67 18 L82 32 L75 64 L66 62 L69 38 L67 78 L33 78 L31 38 L34 62 L25 64 L18 32 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/><path d="M39 17 L50 42 L61 17" fill="${l}" stroke="${st}" stroke-width="1.2"/>`; break;
-          case 'windbreaker': p = `<path d="M38 14 Q50 8 62 14 L67 22 L83 34 L76 62 L67 60 L69 38 L67 78 L33 78 L31 38 L33 60 L24 62 L17 34 L33 22 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/><line x1="50" y1="20" x2="50" y2="78" stroke="${l}" stroke-width="1.4" stroke-dasharray="2 1"/>`; break;
-          case 'cardigan': p = `<path d="M34 18 L43 18 L50 38 L57 18 L66 18 L82 32 L76 64 L67 62 L69 38 L67 78 L33 78 L31 38 L33 62 L24 64 L18 32 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/><line x1="50" y1="38" x2="50" y2="78" stroke="${d}" stroke-width="1.4"/>`; break;
-          case 'shirt': p = `<path d="M36 17 L50 22 L64 17 L82 30 L76 62 L67 60 L69 38 L67 80 L33 80 L31 38 L33 60 L24 62 L18 30 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/><path d="M37 17 L46 27 L50 22 L54 27 L63 17" fill="${l}" stroke="${st}" stroke-width="1.2"/>`; break;
-          case 'tee': p = `<path d="M36 18 Q50 26 64 18 L82 30 L75 45 L67 42 L67 80 L33 80 L33 42 L25 45 L18 30 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/><path d="M38 19 Q50 29 62 19" fill="none" stroke="${d}" stroke-width="1.6"/>`; break;
-          case 'trousers': p = `<path d="M32 16 L68 16 L74 86 L54 86 L50 42 L46 86 L26 86 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/><rect x="32" y="16" width="36" height="6" fill="${d}" opacity="0.35"/>`; break;
-          case 'jeans': p = `<path d="M33 16 L67 16 L70 86 L54 86 L50 40 L46 86 L30 86 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/><line x1="50" y1="16" x2="50" y2="36" stroke="${l}" stroke-width="1.2"/>`; break;
-          case 'boots': p = `<path d="M36 24 L56 24 L56 58 Q68 62 76 70 L76 78 L32 78 L32 62 Z" fill="${c}" stroke="${st}" stroke-width="1.5"/><rect x="32" y="73" width="44" height="6" rx="2" fill="${d}"/>`; break;
-          default: p = `<path d="M34 34 Q50 10 66 34" fill="none" stroke="${d}" stroke-width="2.5"/><rect x="24" y="34" width="52" height="44" rx="6" fill="${c}" stroke="${st}" stroke-width="1.5"/><rect x="46" y="51" width="8" height="7" rx="1.5" fill="#b18b5e"/>`;
-        }
-        return `<svg viewBox="0 0 100 100" class="${sizeClass} shrink-0" aria-hidden="true">${p}</svg>`;
-      }
-
-      function hexToRgb(h) { const n = parseInt((h || '#888888').replace('#', ''), 16); return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }; }
-      function colorDist(a, b) { const x = hexToRgb(a), y = hexToRgb(b); return Math.sqrt((x.r - y.r) ** 2 + (x.g - y.g) ** 2 + (x.b - y.b) ** 2); }
-      function getItem(id) { return state.wardrobe.find(i => i.id === id) || null; }
-      function getAvailableItems(cat = null) {
-        return state.wardrobe.filter(i => i.status === 'available' && (!cat || i.category === cat));
-      }
-      function formatCPW(item) {
-        if (!item.price || item.price <= 0) return '未填價格';
-        if (!item.wears || item.wears <= 0) return '尚未穿著';
-        return `NT$${Math.round(item.price / item.wears).toLocaleString()}`;
-      }
-
-      let toastTimer;
-      function showToast(msg) {
-        const el = document.getElementById('wd-toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
-        const ann = document.getElementById('live-announcer');
-        ann.textContent = '';
-        setTimeout(() => { ann.textContent = msg; }, 40);
-      }
-
-      function initDialogs() {
-        document.querySelectorAll('dialog.wd-dialog').forEach(dlg => {
-          if (!('closedBy' in HTMLDialogElement.prototype)) {
-            dlg.addEventListener('click', (e) => {
-              if (e.target !== dlg) return;
-              const r = dlg.getBoundingClientRect();
-              if (!(r.top <= e.clientY && e.clientY <= r.top + r.height && r.left <= e.clientX && e.clientX <= r.left + r.width)) dlg.close();
-            });
-          }
-        });
-      }
-
-      function initValidation() {
-        const sup = CSS.supports('selector(:user-invalid)');
-        const dirty = new WeakMap();
-        const link = (el, show) => {
-          const eid = el.dataset.error; if (!eid) return;
-          const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(x => x && x !== eid);
-          if (show) ids.push(eid);
-          if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
-          else el.removeAttribute('aria-describedby');
-        };
-        const sync = (el, force = false) => {
-          if (!el.matches?.('input, select, textarea')) return;
-          let inv = false;
-          if (sup) inv = el.matches(':user-invalid');
-          else if (force || dirty.get(el)?.b) {
-            inv = !el.validity.valid;
-            el.classList.toggle('user-invalid-fallback', inv);
-            el.classList.toggle('user-valid-fallback', !inv);
-          }
-          el.setAttribute('aria-invalid', inv ? 'true' : 'false');
-          link(el, inv);
-        };
-        document.addEventListener('blur', e => { if (e.target.matches?.('input, select, textarea')) { dirty.set(e.target, { b: true }); sync(e.target); } }, true);
-        document.addEventListener('input', e => { if (e.target.matches?.('input, select, textarea')) sync(e.target); });
-        document.addEventListener('invalid', e => sync(e.target, true), true);
-      }
-
-      // =======================================================================
-      // NAVIGATION CONTROLLER (Desktop + Mobile Fixed Bottom Tabs)
-      // =======================================================================
-      const VIEWS = ['home', 'closet', 'stylist', 'calendar', 'insights'];
-      function switchView(viewName, focusTab = false) {
-        if (!VIEWS.includes(viewName)) viewName = 'home';
-        state.activeView = viewName;
-        VIEWS.forEach(v => {
-          const sec = document.getElementById(`view-${v}`);
-          if (sec) sec.hidden = v !== viewName;
-        });
-        document.querySelectorAll('#desktop-tablist [role="tab"], #mobile-tablist [role="tab"]').forEach(t => {
-          const active = t.dataset.view === viewName;
-          t.setAttribute('aria-selected', String(active));
-          t.tabIndex = active ? 0 : -1;
-          if (active && focusTab && t.offsetParent !== null) t.focus();
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      document.querySelectorAll('#desktop-tablist [role="tab"], #mobile-tablist [role="tab"]').forEach(tab => {
-        tab.addEventListener('click', () => switchView(tab.dataset.view));
-        tab.addEventListener('keydown', (e) => {
-          const idx = VIEWS.indexOf(tab.dataset.view);
-          if (e.key === 'ArrowRight') { e.preventDefault(); switchView(VIEWS[(idx + 1) % VIEWS.length], true); }
-          if (e.key === 'ArrowLeft') { e.preventDefault(); switchView(VIEWS[(idx - 1 + VIEWS.length) % VIEWS.length], true); }
-        });
-      });
-
-      // =======================================================================
-      // CORE REAL AI STYLIST ENGINE (ONLY AVAILABLE WARDROBE ITEMS!)
-      // =======================================================================
-      function scoreItemForContext(item, weatherKey, occasion, stylePref) {
-        const w = WEATHER_DATA[weatherKey];
-        let s = 10;
-        if (w.needWp && item.waterproof) s += 8;
-        if (weatherKey === 'summer_ac' && item.breathable) s += 6;
-        if (occasion === 'scooter' && item.waterproof) s += 6;
-        if (item.style === stylePref) s += 5;
-        if (item.favorite) s += 4;
-        if ((item.wears || 0) <= 1) s += 3.5; // Gently surface under-worn items!
-        if (state.priorityBoostIds.includes(item.id)) s += 12;
-        if (state.feedback.likes.includes(item.style)) s += 3;
-        if (state.feedback.dislikes.includes(item.id)) s -= 9;
-        return s;
-      }
-
-      function generate3RealOutfits(weatherKey, occasion, stylePref, includeId = '', excludeId = '', seed = 0) {
-        const pool = getAvailableItems().filter(i => i.id !== excludeId);
-        const byCat = cat => pool.filter(i => i.category === cat)
-          .map(item => ({ item, score: scoreItemForContext(item, weatherKey, occasion, stylePref) }))
-          .sort((a, b) => b.score - a.score)
-          .map(x => x.item);
-
-        const tops = byCat('top'), bottoms = byCat('bottom'), outers = byCat('outerwear'), accs = byCat('accessory');
-        if (!tops.length || !bottoms.length) return [];
-
-        const mustItem = includeId ? pool.find(i => i.id === includeId) : null;
-        const reasons = [
-          `依「${WEATHER_DATA[weatherKey].label} ${WEATHER_DATA[weatherKey].temp}」與「${OCCASION_LABELS[occasion]}」挑選可穿單品，兼顧機能與俐落比例。`,
-          `優先納入你收藏的常穿基底並適度混搭低穿著率單品，減少每天重複同套造型。`,
-          `低飽和中性色系協調搭配，室內外溫差穿脫皆有層次，所有單品皆為衣櫥實品。`
-        ];
-        const titles = ['今日首選 · 平衡實穿', '風格提案 · 活化衣櫥', '質感層次 · 場合萬用'];
-
-        const outfits = [];
-        for (let k = 0; k < 3; k++) {
-          const pickFrom = (arr, cat) => {
-            if (mustItem && mustItem.category === cat) return mustItem;
-            if (!arr.length) return null;
-            return arr[(k + seed) % arr.length];
-          };
-          const outer = pickFrom(outers, 'outerwear');
-          const top = pickFrom(tops, 'top');
-          const bottom = pickFrom(bottoms, 'bottom');
-          const acc = pickFrom(accs, 'accessory');
-          const items = [outer, top, bottom, acc].filter(Boolean);
-          outfits.push({
-            idx: k,
-            title: titles[k],
-            items,
-            reason: reasons[k],
-            weatherNote: WEATHER_DATA[weatherKey].tip
-          });
-        }
-        return outfits;
-      }
-
-      function logOutfitToDate(dateStr, itemIds, note, logStatus = 'worn') {
-        const validIds = itemIds.filter(id => !!getItem(id));
-        if (!validIds.length) { showToast('請先確認衣櫥內有可穿單品！'); return; }
-        const prev = state.calendar[dateStr];
-        state.calendar[dateStr] = { itemIds: validIds, note, status: logStatus, weather: state.weather };
-        if (logStatus === 'worn' && (!prev || prev.status !== 'worn')) {
-          validIds.forEach(id => {
-            const it = getItem(id);
-            if (it) it.wears = (it.wears || 0) + 1;
-          });
-        }
-        saveState();
-        renderAll();
-        showToast(logStatus === 'worn' ? `✓ 已記錄於 ${dateStr} 穿搭日曆，單品穿著次數與 CPW 已即時更新！` : `▦ 已將造型預排至 ${dateStr} 穿搭日曆！`);
-      }
-
-      // =======================================================================
-      // VIEW 1: RENDER HOME DASHBOARD
-      // =======================================================================
-      function renderHome() {
-        document.getElementById('home-city').value = state.city;
-        document.getElementById('home-weather').value = state.weather;
-        document.getElementById('home-occasion').value = state.occasion;
-
-        const w = WEATHER_DATA[state.weather];
-        document.getElementById('home-weather-note').textContent = `${CITY_LABELS[state.city]} · ${w.label} ${w.temp}（體感 ${w.feel} · 濕度 ${w.humidity}）`;
-
-        const outfits = generate3RealOutfits(state.weather, state.occasion, state.stylePref, '', '', state.homeSeed);
-        const primary = outfits[0];
-        const outfitEl = document.getElementById('home-today-outfit');
-        const reasonEl = document.getElementById('home-today-reason');
-
-        if (!primary) {
-          outfitEl.innerHTML = `<div class="col-span-2 p-5 rounded-2xl bg-[#fffdf9] border border-dashed border-[#c9d2c7] text-center text-xs text-[#69736a]">目前可穿的上衣或下著不足，點選「⚡ 90 秒快速加入基本款」即可立刻獲得推薦！</div>`;
-          reasonEl.textContent = '小提示：AI 只會推薦衣櫥內「可穿」狀態的單品，確保推薦在現實生活中真的穿得到。';
-        } else {
-          outfitEl.innerHTML = primary.items.map(it => `
-            <button type="button" class="home-item-open p-2.5 rounded-2xl bg-[#fffdf9] border border-[#e4dfd5] hover:border-[#44634c] text-left flex items-center gap-2.5 transition-colors" data-id="${it.id}">
-              ${renderGarmentVisual(it, 'w-11 h-11')}
-              <div class="min-w-0 flex-1">
-                <div class="text-[10px] text-[#69736a]">${CAT_LABELS[it.category]}</div>
-                <div class="text-xs font-bold truncate">${it.name}</div>
-                <div class="text-[10px] text-[#44634c] tabular-nums">已穿 ${it.wears} 次</div>
-              </div>
-            </button>`).join('');
-          outfitEl.querySelectorAll('.home-item-open').forEach(b => b.addEventListener('click', () => openDetailDialog(b.dataset.id)));
-          reasonEl.innerHTML = `<strong class="text-[#263d30]">推薦理由：</strong>${primary.reason}`;
-        }
-
-        // Real KPIs
-        const total = state.wardrobe.length;
-        const avail = getAvailableItems().length;
-        const laundry = state.wardrobe.filter(i => i.status === 'laundry' || i.status === 'dryclean').length;
-        const calEntries = Object.entries(state.calendar);
-        const wornDays = calEntries.filter(([, v]) => v.status === 'worn').length;
-        const plannedDays = calEntries.filter(([, v]) => v.status === 'planned').length;
-
-        const pricedItems = state.wardrobe.filter(i => i.price > 0);
-        const totalVal = pricedItems.reduce((s, i) => s + Number(i.price), 0);
-        const totalWearsOfPriced = pricedItems.reduce((s, i) => s + Number(i.wears || 0), 0);
-
-        document.querySelectorAll('.closet-count-sync').forEach(el => el.textContent = total);
-        document.getElementById('kpi-closet-total').textContent = `${total} 件`;
-        document.getElementById('kpi-closet-avail').textContent = `目前可穿 ${avail} 件`;
-        document.getElementById('kpi-calendar-days').textContent = `${wornDays} 天`;
-        document.getElementById('kpi-week-planned').textContent = `未來已預排 ${plannedDays} 天`;
-        document.getElementById('kpi-avg-cpw').textContent = totalWearsOfPriced > 0 ? `NT$${Math.round(totalVal / totalWearsOfPriced).toLocaleString()}` : '尚無穿著紀錄';
-        document.getElementById('kpi-laundry-count').textContent = `${laundry} 件`;
-
-        // Recent logs
-        const recent = calEntries.sort((a, b) => b[0].localeCompare(a[0])).slice(0, 3);
-        const recentEl = document.getElementById('home-recent-logs');
-        recentEl.innerHTML = recent.length ? recent.map(([date, log]) => {
-          const items = log.itemIds.map(getItem).filter(Boolean);
-          return `
-            <button type="button" class="recent-log-btn w-full text-left p-3 rounded-2xl bg-[#f7f4ee] border border-[#e4dfd5] hover:border-[#44634c] flex items-center justify-between gap-3 transition-colors" data-date="${date}">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold tabular-nums">${date}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:${log.status === 'worn' ? '#e4ece1' : '#efe4d6'}; color:${log.status === 'worn' ? '#263d30' : '#896742'};">${log.status === 'worn' ? '已穿著' : '預排造型'}</span>
-                </div>
-                <div class="text-xs text-[#69736a] truncate mt-0.5">${log.note || '日常穿搭'} · ${items.map(i => i.name).join('＋')}</div>
-              </div>
-              <div class="flex -space-x-2 shrink-0">${items.slice(0, 3).map(i => `<div class="w-8 h-8 rounded-full bg-[#fffdf9] border border-[#e4dfd5] p-0.5">${renderGarmentVisual(i, 'w-full h-full')}</div>`).join('')}</div>
-            </button>`;
-        }).join('') : `<div class="text-xs text-[#69736a] p-4 rounded-xl bg-[#f7f4ee] text-center">尚未記錄任何穿搭，點擊上方「今天就穿這套」開始建立你的穿搭日曆！</div>`;
-
-        recentEl.querySelectorAll('.recent-log-btn').forEach(b => b.addEventListener('click', () => {
-          state.calSelectedDate = b.dataset.date;
-          renderCalendar();
-          switchView('calendar');
-        }));
-      }
-
-      // =======================================================================
-      // VIEW 2: RENDER DIGITAL CLOSET (SEARCH, FILTER, SORT, STATUS)
-      // =======================================================================
-      function renderCloset() {
-        document.querySelectorAll('.cat-pill').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === state.closetCat)));
-        document.getElementById('closet-status-filter').value = state.closetStatus;
-        document.getElementById('closet-sort').value = state.closetSort;
-        document.getElementById('closet-search').value = state.closetSearch;
-
-        let list = [...state.wardrobe];
-        if (state.closetCat !== 'all') list = list.filter(i => i.category === state.closetCat);
-        if (state.closetStatus === 'available') list = list.filter(i => i.status === 'available');
-        else if (state.closetStatus === 'laundry') list = list.filter(i => i.status === 'laundry' || i.status === 'dryclean');
-        else if (state.closetStatus === 'inactive') list = list.filter(i => ['lent', 'stored', 'resale'].includes(i.status));
-
-        const q = state.closetSearch.trim().toLowerCase();
-        if (q) list = list.filter(i => `${i.name} ${i.colorName || ''} ${i.fabric || ''} ${i.season || ''}`.toLowerCase().includes(q));
-
-        if (state.closetSort === 'most_worn') list.sort((a, b) => (b.wears || 0) - (a.wears || 0));
-        else if (state.closetSort === 'least_worn') list.sort((a, b) => (a.wears || 0) - (b.wears || 0));
-        else if (state.closetSort === 'cpw_desc') {
-          const cpwVal = i => (i.price > 0 ? i.price / Math.max(1, i.wears || 0) : -1);
-          list.sort((a, b) => cpwVal(b) - cpwVal(a));
-        }
-
-        const grid = document.getElementById('closet-grid');
-        if (!list.length) {
-          grid.innerHTML = `<div class="col-span-full wd-card p-10 text-center space-y-2"><div class="text-sm font-bold">找不到符合條件的衣物</div><p class="text-xs text-[#69736a]">試著清除搜尋條件，或點擊上方「AI 智慧新增」加入新單品。</p></div>`;
-          return;
-        }
-
-        grid.innerHTML = list.map(item => {
-          const st = STATUS_META[item.status] || STATUS_META.available;
-          return `
-            <article class="wd-card wd-card-hover p-4 flex flex-col justify-between gap-3">
-              <div class="flex items-start gap-3">
-                <button type="button" class="open-detail-btn p-1.5 rounded-2xl bg-[#f7f4ee] border border-[#e4dfd5] shrink-0" data-id="${item.id}" aria-label="檢視 ${item.name} 詳情">
-                  ${renderGarmentVisual(item, 'w-16 h-16')}
-                </button>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-[11px] text-[#69736a]">${CAT_LABELS[item.category]} · ${item.season || '四季'}</span>
-                    <button type="button" class="fav-toggle-btn text-sm leading-none" data-id="${item.id}" aria-label="${item.favorite ? '取消收藏' : '加入喜歡'}" style="color:${item.favorite ? '#b54035' : '#a0a89f'};">${item.favorite ? '♥' : '♡'}</button>
-                  </div>
-                  <button type="button" class="open-detail-btn text-left text-sm font-bold leading-snug hover:text-[#263d30] hover:underline mt-0.5 block" data-id="${item.id}">${item.name}</button>
-                  <div class="flex flex-wrap items-center gap-1 mt-1.5 text-[10px] text-[#69736a]">
-                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#f7f4ee] border border-[#e4dfd5]"><span class="w-2 h-2 rounded-full" style="background:${item.color};"></span>${item.colorName || '自訂色'}</span>
-                    ${item.fabric ? `<span class="px-1.5 py-0.5 rounded bg-[#f7f4ee] border border-[#e4dfd5]">${item.fabric}</span>` : ''}
-                  </div>
-                </div>
-              </div>
-
-              <div class="pt-3 border-t border-[#e4dfd5] flex items-center justify-between gap-2 text-xs">
-                <div class="tabular-nums text-[11px] text-[#69736a]">
-                  已穿 <strong class="text-[#202820]">${item.wears || 0}</strong> 次 · CPW <strong class="text-[#263d30]">${formatCPW(item)}</strong>
-                </div>
-                <label class="visually-hidden" for="st-${item.id}">切換 ${item.name} 狀態</label>
-                <select id="st-${item.id}" class="quick-status-sel rounded-full px-2.5 py-1 text-[11px] font-bold border-0 cursor-pointer" data-id="${item.id}" style="background:${st.bg}; color:${st.color};">
-                  ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${item.status === k ? 'selected' : ''}>${v.short}</option>`).join('')}
-                </select>
-              </div>
-            </article>`;
-        }).join('');
-
-        grid.querySelectorAll('.open-detail-btn').forEach(b => b.addEventListener('click', () => openDetailDialog(b.dataset.id)));
-        grid.querySelectorAll('.fav-toggle-btn').forEach(b => b.addEventListener('click', () => {
-          const it = getItem(b.dataset.id); if (!it) return;
-          it.favorite = !it.favorite; saveState(); renderAll();
-          showToast(it.favorite ? `♥ 已將「${it.name}」標記為喜歡，AI 穿搭將優先採用！` : `已取消喜歡標記。`);
-        }));
-        grid.querySelectorAll('.quick-status-sel').forEach(sel => sel.addEventListener('change', (e) => {
-          const it = getItem(sel.dataset.id); if (!it) return;
-          it.status = e.target.value; saveState(); renderAll();
-          showToast(`已將「${it.name}」設為【${STATUS_META[it.status].label}】${it.status !== 'available' ? '（AI 推薦將自動排除）' : '（已重新納入 AI 推薦）'}`);
-        }));
-      }
-
-      function openDetailDialog(id) {
-        const it = getItem(id); if (!it) return;
-        document.getElementById('edit-id').value = it.id;
-        document.getElementById('edit-preview').innerHTML = renderGarmentVisual(it, 'w-16 h-16');
-        document.getElementById('edit-name').value = it.name;
-        document.getElementById('edit-status').value = it.status || 'available';
-        document.getElementById('edit-price').value = it.price || '';
-        document.getElementById('edit-fabric').value = it.fabric || '';
-        document.getElementById('edit-season').value = it.season || '四季';
-        document.getElementById('edit-care').value = it.care || '';
-
-        const dates = Object.entries(state.calendar)
-          .filter(([, log]) => log.itemIds.includes(it.id))
-          .map(([d, log]) => `${d} (${log.status === 'worn' ? '已穿' : '預排'})`)
-          .sort().reverse();
-        document.getElementById('edit-history-box').innerHTML = `
-          <div class="font-bold text-[#263d30]">穿著與日曆紀錄（累計 ${it.wears || 0} 次 · CPW ${formatCPW(it)}）</div>
-          <div class="text-[#69736a]">${dates.length ? dates.join('、') : '尚無日曆對應紀錄，採用 AI 推薦即可自動累積！'}</div>`;
-        document.getElementById('dialog-detail').showModal();
-      }
-
-      // =======================================================================
-      // VIEW 3: AI STYLIST (3 OUTFITS + BUILDER + SHOPPING HELPER)
-      // =======================================================================
-      function renderStylist() {
-        document.querySelectorAll('.stylist-sub-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sub === state.stylistSub)));
-        ['recommend', 'builder', 'shopping'].forEach(s => {
-          document.getElementById(`sub-${s}`).hidden = state.stylistSub !== s;
-        });
-
-        // Populate include/exclude selects from available items
-        const avail = getAvailableItems();
-        const incSel = document.getElementById('sty-include');
-        const excSel = document.getElementById('sty-exclude');
-        const opts = avail.map(i => `<option value="${i.id}">${CAT_LABELS[i.category]} · ${i.name}</option>`).join('');
-        incSel.innerHTML = `<option value="">不指定（由 AI 決定）</option>${opts}`;
-        excSel.innerHTML = `<option value="">無額外排除</option>${opts}`;
-        incSel.value = state.includeId;
-        excSel.value = state.excludeId;
-        document.getElementById('sty-weather').value = state.weather;
-        document.getElementById('sty-occasion').value = state.occasion;
-        document.getElementById('sty-style').value = state.stylePref;
-
-        const excludedCount = state.wardrobe.length - avail.length;
-        document.getElementById('sty-status-hint').textContent = `目前依 ${avail.length} 件可穿衣物進行搭配${excludedCount > 0 ? `（已自動排除 ${excludedCount} 件待洗／送洗／收納單品）` : ''}。`;
-
-        current3Outfits = generate3RealOutfits(state.weather, state.occasion, state.stylePref, state.includeId, state.excludeId, state.stySeed);
-        const grid = document.getElementById('stylist-3-grid');
-
-        if (!current3Outfits.length) {
-          grid.innerHTML = `<div class="col-span-full wd-card p-8 text-center space-y-2"><div class="text-sm font-bold">目前可穿衣物不足，無法組合完整穿搭</div><p class="text-xs text-[#69736a]">請至少保持 1 件可穿上衣與 1 件可穿下著，或透過「90 秒膠囊快建」快速補充。</p></div>`;
-        } else {
-          grid.innerHTML = current3Outfits.map((o, idx) => `
-            <article class="wd-card p-5 flex flex-col justify-between gap-4">
-              <div class="space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#e4ece1] text-[#263d30]">方案 0${idx + 1} · ${o.title}</span>
-                  <div class="flex items-center gap-1">
-                    <button type="button" class="sty-like-btn w-7 h-7 rounded-full border border-[#e4dfd5] text-xs hover:bg-[#e4ece1]" data-idx="${idx}" title="喜歡這套風格">♡</button>
-                    <button type="button" class="sty-dislike-btn w-7 h-7 rounded-full border border-[#e4dfd5] text-xs hover:bg-[#faeae8]" data-idx="${idx}" title="不喜歡，下次減少出現">✕</button>
-                  </div>
-                </div>
-
-                <div class="space-y-2">
-                  ${o.items.map(it => `
-                    <div class="p-2 rounded-xl bg-[#f7f4ee] border border-[#e4dfd5] flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        ${renderGarmentVisual(it, 'w-10 h-10')}
-                        <div class="min-w-0">
-                          <div class="text-[10px] text-[#69736a]">${CAT_LABELS[it.category]}</div>
-                          <div class="text-xs font-bold truncate">${it.name}</div>
-                        </div>
-                      </div>
-                      <button type="button" class="sty-swap-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-[#44634c] hover:bg-[#e4ece1] shrink-0" data-idx="${idx}" data-cat="${it.category}" data-id="${it.id}">↻ 換一件</button>
-                    </div>`).join('')}
-                </div>
-
-                <div class="text-xs text-[#586258] bg-[#fffdf9] border border-[#e4dfd5] rounded-xl p-3 leading-relaxed">
-                  <div><strong class="text-[#263d30]">推薦理由：</strong>${o.reason}</div>
-                  <div class="text-[11px] text-[#69736a] mt-1">天氣適配：${o.weatherNote}</div>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-2 pt-2 border-t border-[#e4dfd5]">
-                <button type="button" class="sty-wear-btn btn-primary flex-1 py-2 text-xs" data-idx="${idx}">✓ 今天穿這套</button>
-                <button type="button" class="sty-save-btn btn-secondary px-3 py-2 text-xs" data-idx="${idx}">★ 收藏</button>
-              </div>
-            </article>`).join('');
-
-          grid.querySelectorAll('.sty-swap-btn').forEach(b => b.addEventListener('click', () => {
-            const cat = b.dataset.cat, curId = b.dataset.id;
-            const cands = getAvailableItems(cat).filter(i => i.id !== curId);
-            if (!cands.length) { showToast(`衣櫥裡目前沒有其他可穿的${CAT_LABELS[cat]}可替換。`); return; }
-            state.stySeed += 1;
-            renderStylist();
-            showToast(`已替換「${CAT_LABELS[cat]}」組合並重新校對配色！`);
-          }));
-          grid.querySelectorAll('.sty-like-btn').forEach(b => b.addEventListener('click', () => {
-            state.feedback.likes.push(state.stylePref);
-            state.feedback.totalCount += 1;
-            saveState(); renderInsights();
-            showToast('♥ 已記錄你的偏好！後續 AI 推薦將更貼近這個風格。');
-          }));
-          grid.querySelectorAll('.sty-dislike-btn').forEach(b => b.addEventListener('click', () => {
-            const o = current3Outfits[Number(b.dataset.idx)];
-            if (o?.items[0]) state.feedback.dislikes.push(o.items[0].id);
-            state.feedback.totalCount += 1;
-            state.stySeed += 1;
-            saveState(); renderAll();
-            showToast('已記錄不喜歡回饋，為你重新調整推薦組合！');
-          }));
-          grid.querySelectorAll('.sty-wear-btn').forEach(b => b.addEventListener('click', () => {
-            const o = current3Outfits[Number(b.dataset.idx)];
-            if (o) logOutfitToDate(TODAY_ISO, o.items.map(i => i.id), `${OCCASION_LABELS[state.occasion]} · ${o.title}`, 'worn');
-          }));
-          grid.querySelectorAll('.sty-save-btn').forEach(b => b.addEventListener('click', () => {
-            const o = current3Outfits[Number(b.dataset.idx)];
-            if (!o) return;
-            state.savedOutfits.unshift({ id: 'so_' + Date.now(), name: `${OCCASION_LABELS[state.occasion]} · ${o.title}`, itemIds: o.items.map(i => i.id) });
-            saveState(); renderBuilder();
-            showToast('★ 已加入「我的收藏搭配」！');
-          }));
-        }
-
-        renderBuilder();
-        renderShoppingHelper();
-      }
-
-      function renderBuilder() {
-        const cats = ['outerwear', 'top', 'bottom', 'accessory'];
-        document.getElementById('builder-date').value = document.getElementById('builder-date').value || '2026-12-31';
-        const slotsEl = document.getElementById('builder-slots');
-        slotsEl.innerHTML = cats.map(cat => {
-          const avail = getAvailableItems(cat);
-          const curId = state.builderSlots[cat];
-          const curItem = avail.find(i => i.id === curId) || avail[0] || null;
-          state.builderSlots[cat] = curItem ? curItem.id : '';
-          return `
-            <div class="p-3 rounded-2xl bg-[#f7f4ee] border border-[#e4dfd5] flex flex-col items-center gap-2 text-center">
-              <span class="text-[11px] font-bold text-[#44634c]">${CAT_LABELS[cat]}</span>
-              ${renderGarmentVisual(curItem, 'w-16 h-16')}
-              <select class="builder-sel wd-input !py-1 !px-2 text-[11px]" data-cat="${cat}">
-                <option value="">（不搭此層）</option>
-                ${avail.map(i => `<option value="${i.id}" ${curItem && curItem.id === i.id ? 'selected' : ''}>${i.name}</option>`).join('')}
-              </select>
-            </div>`;
-        }).join('');
-        slotsEl.querySelectorAll('.builder-sel').forEach(sel => sel.addEventListener('change', () => {
-          state.builderSlots[sel.dataset.cat] = sel.value; saveState(); renderBuilder();
-        }));
-
-        document.getElementById('saved-outfits-count').textContent = state.savedOutfits.length;
-        const listEl = document.getElementById('saved-outfits-list');
-        listEl.innerHTML = state.savedOutfits.length ? state.savedOutfits.map(so => {
-          const items = so.itemIds.map(getItem).filter(Boolean);
-          return `
-            <div class="p-3 rounded-2xl bg-[#f7f4ee] border border-[#e4dfd5] space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <strong class="text-xs">${so.name}</strong>
-                <button type="button" class="del-saved-btn text-xs text-[#69736a] hover:text-[#b54035]" data-id="${so.id}" aria-label="刪除收藏">✕</button>
-              </div>
-              <div class="flex flex-wrap gap-1.5 text-[11px] text-[#586258]">${items.map(i => `<span class="px-2 py-0.5 rounded-full bg-[#fffdf9] border border-[#e4dfd5]">${i.name}</span>`).join('')}</div>
-              <div class="flex gap-2 pt-1">
-                <button type="button" class="wear-saved-btn btn-primary px-3 py-1 text-[11px]" data-id="${so.id}">✓ 今天穿這套</button>
-                <button type="button" class="plan-saved-btn btn-secondary px-3 py-1 text-[11px]" data-id="${so.id}">▦ 排入日曆</button>
-              </div>
-            </div>`;
-        }).join('') : `<div class="text-xs text-[#69736a] text-center py-6">尚無收藏組合，在左側搭配或 AI 推薦點擊「★ 收藏」即可保存！</div>`;
-
-        listEl.querySelectorAll('.del-saved-btn').forEach(b => b.addEventListener('click', () => {
-          state.savedOutfits = state.savedOutfits.filter(x => x.id !== b.dataset.id); saveState(); renderBuilder();
-        }));
-        listEl.querySelectorAll('.wear-saved-btn').forEach(b => b.addEventListener('click', () => {
-          const so = state.savedOutfits.find(x => x.id === b.dataset.id);
-          if (so) logOutfitToDate(TODAY_ISO, so.itemIds, so.name, 'worn');
-        }));
-        listEl.querySelectorAll('.plan-saved-btn').forEach(b => b.addEventListener('click', () => {
-          const so = state.savedOutfits.find(x => x.id === b.dataset.id);
-          const d = document.getElementById('builder-date').value || '2026-12-31';
-          if (so) logOutfitToDate(d, so.itemIds, `預排：${so.name}`, 'planned');
-        }));
-      }
-
-      function findOwnedDuplicate(g) {
-        let best = null, score = 0;
-        for (const it of state.wardrobe) {
-          if (it.category !== g.category) continue;
-          const sim = Math.max(0, 1 - colorDist(it.color, g.color) / 260) * 0.68 + (it.silhouette === g.silhouette ? 0.32 : 0.12);
-          if (sim > score) { score = sim; best = it; }
-        }
-        return score >= 0.72 ? { item: best, pct: Math.round(score * 100) } : null;
-      }
-
-      function renderShoppingHelper() {
-        const preset = SHOP_PRESETS[state.shopPreset];
-        document.querySelectorAll('.preset-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === state.shopPreset && !uploadedShopUrl)));
-
-        let saved = 0;
-        const rows = preset.garments.map((g, idx) => {
-          const dup = findOwnedDuplicate({ ...g, color: (uploadedShopColors && uploadedShopColors[idx]) ? uploadedShopColors[idx] : g.color });
-          if (dup) saved += (dup.item.price || 1200);
-          return { g, dup };
-        });
-
-        const vp = document.getElementById('shop-viewport');
-        const imgSrc = uploadedShopUrl || IMG_ASSETS[preset.imageKey];
-        const boxes = uploadedShopUrl
-          ? `<div class="absolute inset-6 border-2 border-dashed border-[#263d30] rounded-xl pointer-events-none"></div>`
-          : rows.map(({ g, dup }) => `
-              <div class="absolute rounded-lg border-2 pointer-events-none" style="left:${g.box.left}%;top:${g.box.top}%;width:${g.box.width}%;height:${g.box.height}%;border-color:${dup ? '#263d30' : '#b18b5e'};border-style:${dup ? 'dashed' : 'solid'};">
-                <span class="absolute -top-5 left-0 px-1.5 py-0.5 rounded text-[10px] font-bold text-white whitespace-nowrap" style="background:${dup ? '#263d30' : '#9a7448'};">${dup ? '✓ 已有' : '★ 缺件'} ${g.label.slice(0, 5)}</span>
-              </div>`).join('');
-        vp.innerHTML = `<img src="${imgSrc}" alt="${preset.title}" class="w-full h-full object-cover object-top">${boxes}`;
-
-        document.getElementById('shop-savings-badge').textContent = saved > 0 ? `幫你避開重複，估計省下 NT$${saved.toLocaleString()}` : '皆為衣櫥新缺件';
-        const tops = Math.max(1, getAvailableItems('top').length), bots = Math.max(1, getAvailableItems('bottom').length);
-        document.getElementById('shop-breakdown').innerHTML = rows.map(({ g, dup }) => dup
-          ? `<div class="p-3 rounded-2xl bg-[#e4ece1]/75 border border-[#c8d6c4] flex items-center gap-3">${renderGarmentVisual(g, 'w-11 h-11')}<div class="text-xs"><div class="font-bold text-[#263d30]">✓ 衣櫃已有相似款 (${dup.pct}%)：${g.label}</div><div class="text-[#586258] mt-0.5">對應舊衣：<strong>${dup.item.name}</strong>（已穿 ${dup.item.wears} 次）— 建議先不用重複買。</div></div></div>`
-          : `<div class="p-3 rounded-2xl bg-[#efe4d6]/70 border border-[#dfd0bc] flex items-center gap-3">${renderGarmentVisual(g, 'w-11 h-11')}<div class="text-xs"><div class="font-bold text-[#896742]">★ 衣櫃缺件：${g.label}</div><div class="text-[#586258] mt-0.5">若補進此單品，可與你目前可穿舊衣新配出 <strong>+${Math.min(18, tops * bots)} 套</strong> 造型。</div></div></div>`
-        ).join('');
-
-        // P2 Virtual Try-On + Sizing
-        const sel = document.getElementById('tryon-select');
-        sel.innerHTML = TRYON_PRODUCTS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-        sel.value = state.tryOnProdId;
-        const prod = TRYON_PRODUCTS.find(p => p.id === state.tryOnProdId) || TRYON_PRODUCTS[0];
-        const pct = state.tryOnSlider;
-        document.getElementById('tryon-slider').value = pct;
-        document.getElementById('tryon-slider-val').textContent = pct === 100 ? '100% 試穿效果' : (pct === 0 ? '原衣櫃穿搭' : `對比 ${pct}%`);
-        document.getElementById('tryon-stage').innerHTML = `
-          <img src="${IMG_ASSETS.tryon_base}" alt="試穿前" class="absolute inset-0 w-full h-full object-cover object-top">
-          <img src="${IMG_ASSETS[prod.imageKey]}" alt="試穿後" class="absolute inset-0 w-full h-full object-cover object-top" style="clip-path: inset(0 ${100 - pct}% 0 0);">
-          ${pct > 0 && pct < 100 ? `<div class="absolute inset-y-0 w-0.5 bg-white shadow" style="left:${pct}%;"></div>` : ''}`;
-        computeSizing();
-      }
-
-      function computeSizing() {
-        const prod = TRYON_PRODUCTS.find(p => p.id === state.tryOnProdId) || TRYON_PRODUCTS[0];
-        const h = Number(document.getElementById('sz-h').value) || 164;
-        const w = Number(document.getElementById('sz-w').value) || 54;
-        const s = Number(document.getElementById('sz-s').value) || 41;
-        const c = Number(document.getElementById('sz-c').value) || 52;
-        const tS = s + (h - 164) * 0.08 + 0.5, tC = c + (w - 54) * 0.16 + 1;
-        const scored = prod.sizes.map(r => ({
-          ...r,
-          conf: Math.max(55, Math.min(96, Math.round(96 - Math.abs(r.s - tS) * 4.5 - Math.abs(r.c - tC) * 2.5)))
-        })).sort((a, b) => b.conf - a.conf);
-        const best = scored[0];
-        document.getElementById('sizing-result').innerHTML = `
-          <div class="flex items-center justify-between"><strong class="text-sm text-[#263d30]">建議尺碼：${best.size} 碼</strong><span class="px-2.5 py-0.5 rounded-full bg-[#263d30] text-white font-bold tabular-nums">${best.conf}% 合身信心</span></div>
-          <div class="text-[#4f5c52]">平量比對：肩寬 ${best.s}cm（與愛衣差 ${(best.s - s).toFixed(1)}cm）、胸寬 ${best.c}cm（差 ${(best.c - c).toFixed(1)}cm）。</div>`;
-      }
-
-      // =======================================================================
-      // VIEW 4: OUTFIT DIARY CALENDAR & TRAVEL PLANNER
-      // =======================================================================
-      function renderCalendar() {
-        const y = state.calYear, m = state.calMonth;
-        document.getElementById('cal-month-label').textContent = `${y} 年 ${m + 1} 月`;
-        const firstDay = new Date(y, m, 1).getDay();
-        const daysInMonth = new Date(y, m + 1, 0).getDate();
-        const grid = document.getElementById('calendar-grid');
-
-        let html = '';
-        for (let i = 0; i < firstDay; i++) html += `<div></div>`;
-        for (let d = 1; d <= daysInMonth; d++) {
-          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const log = state.calendar[iso];
-          const isSel = iso === state.calSelectedDate;
-          const isToday = iso === TODAY_ISO;
-          html += `
-            <button type="button" class="cal-day-btn rounded-xl p-2 min-h-[54px] flex flex-col items-center justify-between border text-xs transition-colors" data-iso="${iso}" style="background:${isSel ? '#263d30' : (isToday ? '#e4ece1' : '#f7f4ee')}; color:${isSel ? '#fffdf9' : '#202820'}; border-color:${isSel ? '#263d30' : '#e4dfd5'};">
-              <span class="tabular-nums ${isToday ? 'font-bold' : ''}">${d}</span>
-              ${log ? `<span class="w-2 h-2 rounded-full" style="background:${isSel ? '#e8d9c8' : (log.status === 'worn' ? '#263d30' : '#b18b5e')};"></span>` : `<span class="w-2 h-2"></span>`}
-            </button>`;
-        }
-        grid.innerHTML = html;
-        grid.querySelectorAll('.cal-day-btn').forEach(b => b.addEventListener('click', () => {
-          state.calSelectedDate = b.dataset.iso; renderCalendar();
-        }));
-
-        // Selected Date Panel
-        const selIso = state.calSelectedDate;
-        const log = state.calendar[selIso];
-        document.getElementById('cal-selected-date-title').textContent = selIso + (selIso === TODAY_ISO ? '（今天）' : '');
-        const pill = document.getElementById('cal-date-status-pill');
-        const body = document.getElementById('cal-selected-body');
-
-        if (log) {
-          pill.textContent = log.status === 'worn' ? '✓ 已穿著紀錄' : '▦ 預排造型';
-          pill.style.background = log.status === 'worn' ? '#e4ece1' : '#efe4d6';
-          pill.style.color = log.status === 'worn' ? '#263d30' : '#896742';
-          const items = log.itemIds.map(getItem).filter(Boolean);
-          body.innerHTML = `
-            <div class="text-xs text-[#69736a]">備註：<strong class="text-[#202820]">${log.note || '無備註'}</strong></div>
-            <div class="space-y-2">
-              ${items.map(it => `<div class="p-2.5 rounded-xl bg-[#f7f4ee] border border-[#e4dfd5] flex items-center gap-2.5">${renderGarmentVisual(it, 'w-10 h-10')}<div class="text-xs"><div class="text-[10px] text-[#69736a]">${CAT_LABELS[it.category]}</div><div class="font-bold">${it.name}</div></div></div>`).join('')}
-            </div>
-            <div class="flex gap-2 pt-2">
-              ${log.status === 'planned' ? `<button type="button" id="btn-cal-mark-worn" class="btn-primary flex-1 py-2 text-xs">✓ 標記為已穿著（計入 CPW）</button>` : ''}
-              <button type="button" id="btn-cal-del" class="px-3.5 py-2 rounded-full text-xs font-semibold text-[#b54035] border border-[#e7c4c0]">刪除此日紀錄</button>
-            </div>`;
-          document.getElementById('btn-cal-mark-worn')?.addEventListener('click', () => logOutfitToDate(selIso, log.itemIds, log.note, 'worn'));
-          document.getElementById('btn-cal-del')?.addEventListener('click', () => { delete state.calendar[selIso]; saveState(); renderAll(); showToast(`已刪除 ${selIso} 穿搭紀錄。`); });
-        } else {
-          pill.textContent = '尚未安排';
-          pill.style.background = '#f0ebe2';
-          pill.style.color = '#69736a';
-          const isFuture = selIso > TODAY_ISO;
-          body.innerHTML = `
-            <p class="text-xs text-[#69736a]">這一天還沒有穿搭紀錄，你可以套用收藏組合或讓 AI 立刻安排一套：</p>
-            <div class="space-y-2">
-              <button type="button" id="btn-cal-auto" class="btn-primary w-full py-2.5 text-xs">✧ 由 AI 依可穿衣櫥自動${isFuture ? '預排' : '補記'}這一天</button>
-              ${state.savedOutfits.map(so => `<button type="button" class="cal-apply-saved btn-secondary w-full py-2 text-xs" data-id="${so.id}">套用收藏：${so.name}</button>`).join('')}
-            </div>`;
-          document.getElementById('btn-cal-auto').addEventListener('click', () => {
-            const gen = generate3RealOutfits(state.weather, state.occasion, state.stylePref, '', '', Math.floor(Math.random() * 5))[0];
-            if (gen) logOutfitToDate(selIso, gen.items.map(i => i.id), isFuture ? 'AI 預排穿搭' : 'AI 日常穿搭', isFuture ? 'planned' : 'worn');
-          });
-          body.querySelectorAll('.cal-apply-saved').forEach(b => b.addEventListener('click', () => {
-            const so = state.savedOutfits.find(x => x.id === b.dataset.id);
-            if (so) logOutfitToDate(selIso, so.itemIds, so.name, isFuture ? 'planned' : 'worn');
-          }));
-        }
-
-        renderTravelPlanner();
-      }
-
-      function renderTravelPlanner() {
-        const dest = document.getElementById('travel-dest').value;
-        const cfg = {
-          tokyo: { title: '東京冬季 4 天', days: 4, weather: 'winter_wind' },
-          taipei_biz: { title: '台北商務 3 天', days: 3, weather: 'plum_rain' },
-          tainan_wknd: { title: '台南週末 2 天', days: 2, weather: 'summer_ac' },
-          seoul: { title: '首爾微涼 4 天', days: 4, weather: 'cloudy_mild' }
-        }[dest];
-
-        const avail = getAvailableItems();
-        const outers = avail.filter(i => i.category === 'outerwear').slice(0, 1);
-        const tops = avail.filter(i => i.category === 'top').slice(0, Math.min(3, cfg.days));
-        const bottoms = avail.filter(i => i.category === 'bottom').slice(0, 2);
-        const accs = avail.filter(i => i.category === 'accessory').slice(0, 2);
-        const pack = [...outers, ...tops, ...bottoms, ...accs];
-
-        const out = document.getElementById('travel-output');
-        if (!tops.length || !bottoms.length) {
-          out.innerHTML = `<div class="col-span-full text-xs text-[#69736a]">請先在衣櫥維持足夠的可穿上衣與下著，才能產生旅行行李規劃。</div>`;
-          return;
-        }
-        let daysHtml = '';
-        for (let d = 0; d < cfg.days; d++) {
-          const dayItems = [outers[0], tops[d % tops.length], bottoms[d % bottoms.length], accs[d % Math.max(1, accs.length)]].filter(Boolean);
-          daysHtml += `<div class="p-3 rounded-xl bg-[#f7f4ee] border border-[#e4dfd5] text-xs"><strong class="text-[#263d30]">Day ${d + 1}：</strong>${dayItems.map(i => i.name).join(' ＋ ')}</div>`;
-        }
-        out.innerHTML = `
-          <div class="md:col-span-5 p-4 rounded-2xl bg-[#f7f4ee] border border-[#e4dfd5] space-y-2">
-            <div class="text-xs font-bold text-[#263d30]">🎒 精簡行李清單（共 ${pack.length} 件可配 ${cfg.days} 天）</div>
-            <ul class="space-y-1 text-xs text-[#4f5c52]">${pack.map(i => `<li>☑ ${CAT_LABELS[i.category]}：${i.name}</li>`).join('')}</ul>
-          </div>
-          <div class="md:col-span-7 space-y-2">
-            <div class="text-xs font-bold text-[#263d30]">🗓️ ${cfg.title} 每日穿搭排程（100% 來自你的可穿衣櫥）</div>
-            ${daysHtml}
-          </div>`;
-      }
-
-      // =======================================================================
-      // VIEW 5: WARDROBE INTELLIGENCE DASHBOARD (100% REAL DATA)
-      // =======================================================================
-      function renderInsights() {
-        const all = state.wardrobe;
-        const priced = all.filter(i => i.price > 0);
-        const totalVal = priced.reduce((s, i) => s + Number(i.price), 0);
-        const totalWears = all.reduce((s, i) => s + Number(i.wears || 0), 0);
-        const wearsPriced = priced.reduce((s, i) => s + Number(i.wears || 0), 0);
-        const usedCount = all.filter(i => (i.wears || 0) > 0).length;
-
-        document.getElementById('ins-total-val').textContent = `NT$${totalVal.toLocaleString()}`;
-        document.getElementById('ins-priced-note').textContent = priced.length < all.length ? `（已計入 ${priced.length}/${all.length} 件填價單品）` : `涵蓋全部 ${all.length} 件單品`;
-        document.getElementById('ins-total-wears').textContent = `${totalWears} 次`;
-        document.getElementById('ins-usage-rate').textContent = all.length ? `衣櫥使用率 ${Math.round((usedCount / all.length) * 100)}%（${usedCount}/${all.length} 件曾穿過）` : '尚未建檔';
-        document.getElementById('ins-avg-cpw').textContent = wearsPriced > 0 ? `NT$${Math.round(totalVal / wearsPriced).toLocaleString()}` : '尚未累積穿著';
-        document.getElementById('ins-feedback-count').textContent = `${state.feedback.totalCount} 筆`;
-        document.getElementById('ins-top-style').textContent = `收藏 ${state.savedOutfits.length} 套搭配 · 偏好 ${state.stylePref === 'minimal' ? '極簡俐落' : state.stylePref === 'relaxed' ? '日系寬鬆' : '都會優雅'}`;
-
-        // Color Distribution
-        const colorCounts = {};
-        all.forEach(i => { const k = i.colorName || '其他'; colorCounts[k] = { n: (colorCounts[k]?.n || 0) + 1, hex: i.color }; });
-        const colorArr = Object.entries(colorCounts).sort((a, b) => b[1].n - a[1].n);
-        document.getElementById('ins-color-bar').innerHTML = colorArr.map(([name, d]) =>
-          `<div style="width:${(d.n / Math.max(1, all.length)) * 100}%; background:${d.hex};" title="${name} (${d.n}件)"></div>`
-        ).join('');
-        document.getElementById('ins-color-legend').innerHTML = colorArr.map(([name, d]) =>
-          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f7f4ee] border border-[#e4dfd5]"><span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${d.hex};"></span>${name} <strong class="tabular-nums">${d.n}</strong></span>`
-        ).join('');
-
-        // Category Breakdown
-        const cats = ['outerwear', 'top', 'bottom', 'accessory'];
-        document.getElementById('ins-cat-bars').innerHTML = cats.map(c => {
-          const n = all.filter(i => i.category === c).length;
-          const pct = all.length ? Math.round((n / all.length) * 100) : 0;
-          return `
-            <div class="space-y-1">
-              <div class="flex justify-between"><span>${CAT_LABELS[c]}</span><span class="tabular-nums text-[#69736a]">${n} 件 (${pct}%)</span></div>
-              <div class="h-2 rounded-full bg-[#f0ebe2] overflow-hidden"><div class="h-full rounded-full bg-[#263d30]" style="width:${pct}%;"></div></div>
-            </div>`;
-        }).join('');
-
-        // Top Worn
-        const top5 = [...all].sort((a, b) => (b.wears || 0) - (a.wears || 0)).slice(0, 5);
-        document.getElementById('ins-top-worn').innerHTML = top5.length ? top5.map((it, idx) => `
-          <div class="p-2.5 rounded-xl bg-[#f7f4ee] border border-[#e4dfd5] flex items-center justify-between gap-2">
-            <div class="truncate"><strong>${idx + 1}.</strong> ${it.name}</div>
-            <span class="tabular-nums font-bold text-[#263d30] shrink-0">${it.wears || 0} 次 · ${formatCPW(it)}</span>
-          </div>`).join('') : `<div class="text-[#69736a]">尚無單品</div>`;
-
-        // Idle / Under-worn
-        const idle = all.filter(i => (i.wears || 0) <= 1);
-        const idleEl = document.getElementById('ins-idle-list');
-        idleEl.innerHTML = idle.length ? idle.map(it => `
-          <div class="p-2.5 rounded-xl bg-[#f7f4ee] border border-[#e4dfd5] flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-bold truncate">${it.name}</div>
-              <div class="text-[11px] text-[#69736a]">僅穿 ${it.wears || 0} 次 · ${it.price ? `NT$${it.price.toLocaleString()}` : '未填價'}</div>
-            </div>
-            <button type="button" class="boost-idle-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#e4ece1] text-[#263d30] shrink-0" data-id="${it.id}">優先推薦</button>
-          </div>`).join('') : `<div class="text-[#44634c] font-semibold">太棒了！你的衣櫥目前沒有長期未穿的閒置單品。</div>`;
-        idleEl.querySelectorAll('.boost-idle-btn').forEach(b => b.addEventListener('click', () => {
-          if (!state.priorityBoostIds.includes(b.dataset.id)) state.priorityBoostIds.push(b.dataset.id);
-          state.includeId = b.dataset.id;
-          state.stylistSub = 'recommend';
-          saveState(); renderAll(); switchView('stylist');
-          showToast('已將這件低使用率單品設為 AI 穿搭必搭主角！');
-        }));
-
-        // Laundry & Care List
-        const laundry = all.filter(i => i.status === 'laundry' || i.status === 'dryclean');
-        const laundryEl = document.getElementById('ins-laundry-list');
-        laundryEl.innerHTML = laundry.length ? laundry.map(it => `
-          <div class="p-2.5 rounded-xl bg-[#f7f4ee] border border-[#e4dfd5] flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-bold truncate">${it.name}</div>
-              <div class="text-[11px] text-[#9a7448]">${STATUS_META[it.status].label} · 保養：${it.care || '一般洗滌'}</div>
-            </div>
-            <button type="button" class="mark-clean-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#263d30] text-white shrink-0" data-id="${it.id}">✓ 洗好歸位</button>
-          </div>`).join('') : `<div class="text-[#44634c]">目前沒有待洗或送洗衣物，所有常穿單品都已準備就緒！</div>`;
-        laundryEl.querySelectorAll('.mark-clean-btn').forEach(b => b.addEventListener('click', () => {
-          const it = getItem(b.dataset.id); if (!it) return;
-          it.status = 'available'; saveState(); renderAll();
-          showToast(`✓ 「${it.name}」已歸位設為【可穿】，重新納入 AI 穿搭推薦！`);
-        }));
-      }
-
-      // =======================================================================
-      // 9:16 PNG STORY CARD GENERATOR
-      // =======================================================================
-      function openStoryCard(mode) {
-        const canvas = document.getElementById('share-canvas');
-        const ctx = canvas.getContext('2d');
-        const W = canvas.width, H = canvas.height;
-        ctx.fillStyle = '#f7f4ee'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#263d30'; ctx.fillRect(0, 0, W, 136);
-        ctx.fillStyle = '#dce5d9'; ctx.font = '600 18px sans-serif'; ctx.fillText('WARDROBE DIARY · 衣櫥日記', 40, 56);
-        ctx.fillStyle = '#fffdf9'; ctx.font = 'bold 34px sans-serif';
-        ctx.fillText(mode === 'mirror' ? '買前防重複 · 截圖診斷卡' : '我的衣櫥使用價值健檢', 40, 106);
-
-        if (mode === 'mirror') {
-          const p = SHOP_PRESETS[state.shopPreset];
-          let y = 195, saved = 0;
-          ctx.fillStyle = '#69736a'; ctx.font = '600 20px sans-serif'; ctx.fillText(`比對目標：${p.title}`, 40, y); y += 38;
-          p.garments.forEach(g => {
-            const dup = findOwnedDuplicate(g); if (dup) saved += (dup.item.price || 1200);
-            ctx.fillStyle = dup ? '#e4ece1' : '#efe4d6'; ctx.fillRect(40, y, W - 80, 118);
-            ctx.strokeStyle = dup ? '#263d30' : '#b18b5e'; ctx.lineWidth = 3; ctx.strokeRect(40, y, W - 80, 118);
-            ctx.fillStyle = dup ? '#263d30' : '#896742'; ctx.font = 'bold 20px sans-serif';
-            ctx.fillText(dup ? `✓ 衣櫥已有相似款 (${dup.pct}%)` : '★ 衣櫥真正缺件', 64, y + 40);
-            ctx.fillStyle = '#202820'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(g.label, 64, y + 76);
-            ctx.fillStyle = '#586258'; ctx.font = '18px sans-serif';
-            ctx.fillText(dup ? `已有「${dup.item.name}」，不用重複買` : '值得優先考慮補齊的百搭缺件', 64, y + 104);
-            y += 140;
-          });
-          ctx.fillStyle = '#263d30'; ctx.fillRect(40, 645, W - 80, 108);
-          ctx.fillStyle = '#dce5d9'; ctx.font = '600 20px sans-serif'; ctx.fillText('衣櫥比對幫你避開重複消費', 68, 686);
-          ctx.fillStyle = '#fffdf9'; ctx.font = 'bold 40px sans-serif'; ctx.fillText(`約省下 NT$ ${saved.toLocaleString()}`, 68, 736);
-        } else {
-          const all = state.wardrobe, priced = all.filter(i => i.price > 0);
-          const val = priced.reduce((s, i) => s + Number(i.price), 0);
-          const wears = all.reduce((s, i) => s + Number(i.wears || 0), 0);
-          const idle = all.filter(i => (i.wears || 0) <= 1);
-          const card = (x, y, w, h, lbl, v, acc) => {
-            ctx.fillStyle = '#fffdf9'; ctx.fillRect(x, y, w, h);
-            ctx.strokeStyle = '#e4dfd5'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
-            ctx.fillStyle = acc; ctx.fillRect(x, y, w, 6);
-            ctx.fillStyle = '#69736a'; ctx.font = '600 18px sans-serif'; ctx.fillText(lbl, x + 20, y + 42);
-            ctx.fillStyle = '#202820'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(v, x + 20, y + 92);
-          };
-          card(40, 178, 220, 122, '衣櫥總估值', `NT$${val.toLocaleString()}`, '#263d30');
-          card(280, 178, 220, 122, '累計穿著次數', `${wears} 次`, '#44634c');
-          card(40, 322, 460, 122, `低使用率單品（穿 ≤ 1 次）`, `共 ${idle.length} 件亟待重新搭配`, '#b18b5e');
-          ctx.fillStyle = '#202820'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('本月優先拯救清單：', 40, 492);
-          (idle.length ? idle.slice(0, 3) : [{ name: '太棒了！所有衣服都有被好好穿著' }]).forEach((it, i) => {
-            const ry = 514 + i * 70;
-            ctx.fillStyle = '#fffdf9'; ctx.fillRect(40, ry, W - 80, 56);
-            ctx.strokeStyle = '#e4dfd5'; ctx.strokeRect(40, ry, W - 80, 56);
-            ctx.fillStyle = '#202820'; ctx.font = '600 20px sans-serif'; ctx.fillText(`• ${it.name}`, 58, ry + 36);
-          });
-        }
-        ctx.fillStyle = '#69736a'; ctx.font = '16px sans-serif'; ctx.fillText('Wear more. Buy smarter. · Wardrobe Diary 衣櫥日記', 40, 804);
-        document.getElementById('dialog-share-title').textContent = mode === 'mirror' ? '買前防重複 · 限動診斷卡 (9:16)' : '衣櫥使用價值健檢卡 (9:16)';
-        document.getElementById('dialog-share').showModal();
-      }
-
-      // =======================================================================
-      // 90s CAPSULE PICKER + BATCH PHOTO UPLOAD (PROMPT 4)
-      // =======================================================================
-      function openCapsuleDialog() {
-        const grid = document.getElementById('capsule-grid');
-        const draw = () => {
-          const owned = new Set(state.wardrobe.map(i => i.id));
-          document.getElementById('capsule-count-label').textContent = `衣櫥目前共有 ${state.wardrobe.length} 件單品`;
-          grid.innerHTML = CAPSULE_TEMPLATES.map(it => {
-            const has = owned.has(it.id);
-            return `
-              <button type="button" class="cap-btn p-3 rounded-2xl border flex flex-col items-center text-center gap-1.5 transition-colors" data-id="${it.id}" style="background:${has ? '#e4ece1' : '#f7f4ee'}; border-color:${has ? '#263d30' : '#e4dfd5'};">
-                ${renderGarmentVisual(it, 'w-14 h-14')}
-                <div class="text-xs font-bold leading-tight">${it.name}</div>
-                <div class="text-[11px] font-semibold" style="color:${has ? '#263d30' : '#69736a'};">${has ? '✓ 已在衣櫥' : '＋ 點選加入'}</div>
-              </button>`;
-          }).join('');
-          grid.querySelectorAll('.cap-btn').forEach(b => b.addEventListener('click', () => {
-            const id = b.dataset.id;
-            if (state.wardrobe.some(x => x.id === id)) state.wardrobe = state.wardrobe.filter(x => x.id !== id);
-            else { const tpl = CAPSULE_TEMPLATES.find(x => x.id === id); if (tpl) state.wardrobe.push({ ...tpl }); }
-            saveState(); draw(); renderAll();
-          }));
-        };
-        draw();
-        document.getElementById('dialog-capsule').showModal();
-      }
-
-      function renderBatchDrafts() {
-        const wrap = document.getElementById('batch-draft-wrap');
-        const list = document.getElementById('batch-draft-list');
-        wrap.classList.toggle('hidden', !batchDrafts.length);
-        list.innerHTML = batchDrafts.map((d, idx) => `
-          <div class="p-3 rounded-2xl bg-[#f7f4ee] border border-[#e4dfd5] flex flex-col sm:flex-row sm:items-center gap-3">
-            <img src="${d.photoUrl}" alt="待確認單品" class="w-16 h-16 rounded-xl object-cover border border-[#e4dfd5] shrink-0">
-            <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <input type="text" class="bd-name wd-input !py-1.5 text-xs" data-idx="${idx}" value="${d.name}">
-              <select class="bd-cat wd-input !py-1.5 text-xs" data-idx="${idx}">
-                <option value="top" ${d.category === 'top' ? 'selected' : ''}>上衣（請確認）</option>
-                <option value="outerwear" ${d.category === 'outerwear' ? 'selected' : ''}>外套</option>
-                <option value="bottom" ${d.category === 'bottom' ? 'selected' : ''}>下著</option>
-                <option value="accessory" ${d.category === 'accessory' ? 'selected' : ''}>鞋包配件</option>
-              </select>
-              <div class="flex items-center gap-2">
-                <span class="w-5 h-5 rounded-full border border-black/15 shrink-0" style="background:${d.color};" title="自動抽取主色"></span>
-                <input type="text" class="bd-fabric wd-input !py-1.5 text-xs" data-idx="${idx}" value="${d.fabric}" placeholder="材質（未知）">
-              </div>
-            </div>
-            <button type="button" class="bd-rm text-xs text-[#69736a] hover:text-[#b54035]" data-idx="${idx}">移除</button>
-          </div>`).join('');
-        list.querySelectorAll('.bd-name').forEach(el => el.addEventListener('input', () => { batchDrafts[el.dataset.idx].name = el.value; }));
-        list.querySelectorAll('.bd-cat').forEach(el => el.addEventListener('change', () => { batchDrafts[el.dataset.idx].category = el.value; }));
-        list.querySelectorAll('.bd-fabric').forEach(el => el.addEventListener('input', () => { batchDrafts[el.dataset.idx].fabric = el.value; }));
-        list.querySelectorAll('.bd-rm').forEach(el => el.addEventListener('click', () => { batchDrafts.splice(Number(el.dataset.idx), 1); renderBatchDrafts(); }));
-      }
-
-      // =======================================================================
-      // MASTER RENDER & EVENT BINDING
-      // =======================================================================
-      function renderAll() {
-        renderHome();
-        renderCloset();
-        renderStylist();
-        renderCalendar();
-        renderInsights();
-      }
-
-      // Header & Home events
-      document.getElementById('btn-brand-home').addEventListener('click', () => switchView('home'));
-      document.getElementById('btn-header-add').addEventListener('click', () => document.getElementById('dialog-add').showModal());
-      document.getElementById('btn-closet-batch-add').addEventListener('click', () => document.getElementById('dialog-add').showModal());
-      document.getElementById('btn-open-settings').addEventListener('click', () => document.getElementById('dialog-settings').showModal());
-      document.getElementById('btn-banner-settings').addEventListener('click', () => document.getElementById('dialog-settings').showModal());
-      document.getElementById('btn-home-quick-capsule').addEventListener('click', openCapsuleDialog);
-      document.getElementById('btn-closet-capsule').addEventListener('click', openCapsuleDialog);
-
-      document.getElementById('home-city').addEventListener('change', e => { state.city = e.target.value; saveState(); renderHome(); });
-      document.getElementById('home-weather').addEventListener('change', e => { state.weather = e.target.value; saveState(); renderAll(); });
-      document.getElementById('home-occasion').addEventListener('change', e => { state.occasion = e.target.value; saveState(); renderAll(); });
-      document.getElementById('btn-home-shuffle').addEventListener('click', () => { state.homeSeed += 1; renderHome(); });
-      document.getElementById('btn-home-wear-today').addEventListener('click', () => {
-        const primary = generate3RealOutfits(state.weather, state.occasion, state.stylePref, '', '', state.homeSeed)[0];
-        if (primary) logOutfitToDate(TODAY_ISO, primary.items.map(i => i.id), `${OCCASION_LABELS[state.occasion]} · 今日首選`, 'worn');
-      });
-      document.getElementById('btn-home-see-3').addEventListener('click', () => { state.stylistSub = 'recommend'; renderStylist(); switchView('stylist'); });
-      document.getElementById('btn-home-go-calendar').addEventListener('click', () => switchView('calendar'));
-      document.getElementById('btn-home-go-shopping').addEventListener('click', () => { state.stylistSub = 'shopping'; renderStylist(); switchView('stylist'); });
-
-      // Closet events
-      document.getElementById('closet-search').addEventListener('input', e => { state.closetSearch = e.target.value; renderCloset(); });
-      document.getElementById('closet-status-filter').addEventListener('change', e => { state.closetStatus = e.target.value; renderCloset(); });
-      document.getElementById('closet-sort').addEventListener('change', e => { state.closetSort = e.target.value; renderCloset(); });
-      document.querySelectorAll('.cat-pill').forEach(b => b.addEventListener('click', () => { state.closetCat = b.dataset.cat; renderCloset(); }));
-
-      // Stylist events
-      document.querySelectorAll('.stylist-sub-btn').forEach(b => b.addEventListener('click', () => { state.stylistSub = b.dataset.sub; renderStylist(); }));
-      document.getElementById('sty-weather').addEventListener('change', e => { state.weather = e.target.value; saveState(); renderAll(); });
-      document.getElementById('sty-occasion').addEventListener('change', e => { state.occasion = e.target.value; saveState(); renderAll(); });
-      document.getElementById('sty-style').addEventListener('change', e => { state.stylePref = e.target.value; saveState(); renderStylist(); });
-      document.getElementById('sty-include').addEventListener('change', e => { state.includeId = e.target.value; renderStylist(); });
-      document.getElementById('sty-exclude').addEventListener('change', e => { state.excludeId = e.target.value; renderStylist(); });
-      document.getElementById('btn-regen-3').addEventListener('click', () => { state.stySeed += 1; renderStylist(); showToast('已重新組合 3 套可穿穿搭！'); });
-
-      // Builder events
-      document.getElementById('btn-builder-random').addEventListener('click', () => {
-        ['outerwear', 'top', 'bottom', 'accessory'].forEach(cat => {
-          const av = getAvailableItems(cat);
-          state.builderSlots[cat] = av.length ? av[Math.floor(Math.random() * av.length)].id : '';
-        });
-        renderBuilder();
-      });
-      document.getElementById('btn-builder-save').addEventListener('click', () => {
-        const ids = Object.values(state.builderSlots).filter(Boolean);
-        if (ids.length < 2) { showToast('請至少挑選 2 件單品再收藏！'); return; }
-        const name = document.getElementById('builder-name').value.trim() || `自訂搭配 #${state.savedOutfits.length + 1}`;
-        state.savedOutfits.unshift({ id: 'so_' + Date.now(), name, itemIds: ids });
-        document.getElementById('builder-name').value = '';
-        saveState(); renderBuilder();
-        showToast(`★ 已收藏搭配「${name}」！`);
-      });
-      document.getElementById('btn-builder-schedule').addEventListener('click', () => {
-        const ids = Object.values(state.builderSlots).filter(Boolean);
-        const date = document.getElementById('builder-date').value || '2026-12-31';
-        const name = document.getElementById('builder-name').value.trim() || '自訂預排造型';
-        logOutfitToDate(date, ids, name, date > TODAY_ISO ? 'planned' : 'worn');
-      });
-
-      // Shopping helper & Try-on events
-      document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => {
-        state.shopPreset = b.dataset.preset; uploadedShopUrl = null; uploadedShopColors = null; renderShoppingHelper();
-      }));
-      document.getElementById('shop-upload').addEventListener('change', e => {
-        const f = e.target.files?.[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = ev => {
-          uploadedShopUrl = ev.target.result;
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const c = document.createElement('canvas'); c.width = 30; c.height = 40;
-              const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 30, 40);
-              const px = (x, y) => '#' + [...ctx.getImageData(x, y, 1, 1).data.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('');
-              uploadedShopColors = [px(10, 14), px(15, 16), px(15, 28)];
-            } catch { uploadedShopColors = null; }
-            renderShoppingHelper(); showToast('已完成本機截圖比對（照片不離開你的裝置）！');
-          };
-          img.src = ev.target.result;
-        };
-        r.readAsDataURL(f);
-      });
-      document.getElementById('tryon-select').addEventListener('change', e => { state.tryOnProdId = e.target.value; renderShoppingHelper(); });
-      document.getElementById('tryon-slider').addEventListener('input', e => { state.tryOnSlider = Number(e.target.value); renderShoppingHelper(); });
-      ['sz-h', 'sz-w', 'sz-s', 'sz-c'].forEach(id => document.getElementById(id).addEventListener('input', computeSizing));
-
-      // Calendar & Travel events
-      document.getElementById('cal-prev').addEventListener('click', () => {
-        state.calMonth -= 1; if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; } renderCalendar();
-      });
-      document.getElementById('cal-next').addEventListener('click', () => {
-        state.calMonth += 1; if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; } renderCalendar();
-      });
-      document.getElementById('travel-dest').addEventListener('change', renderTravelPlanner);
-      document.getElementById('btn-gen-travel').addEventListener('click', () => { renderTravelPlanner(); showToast('✈ 已依據你的可穿衣櫥更新旅行穿搭與行李清單！'); });
-
-      // Batch & Single Add + Edit Dialog events
-      document.getElementById('batch-photo-input').addEventListener('change', e => {
-        const files = [...(e.target.files || [])]; if (!files.length) return;
-        files.forEach((file, i) => {
-          const r = new FileReader();
-          r.onload = ev => {
-            const img = new Image();
-            img.onload = () => {
-              let col = '#A8A298';
-              try {
-                const c = document.createElement('canvas'); c.width = 20; c.height = 20;
-                const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 20, 20);
-                const d = ctx.getImageData(10, 10, 1, 1).data;
-                col = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
-              } catch {}
-              batchDrafts.push({
-                photoUrl: ev.target.result,
-                name: file.name.replace(/\.[^.]+$/, '').slice(0, 24) || `未命名單品 ${i + 1}`,
-                category: 'top',
-                color: col,
-                fabric: '未知（請確認）'
-              });
-              renderBatchDrafts();
-            };
-            img.src = ev.target.result;
-          };
-          r.readAsDataURL(file);
-        });
-      });
-      document.getElementById('btn-save-batch').addEventListener('click', () => {
-        batchDrafts.forEach(d => {
-          state.wardrobe.unshift({
-            id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            name: d.name.trim() || '未命名單品',
-            category: d.category,
-            silhouette: d.category === 'bottom' ? 'trousers' : d.category === 'outerwear' ? 'blazer' : d.category === 'accessory' ? 'bag' : 'shirt',
-            color: d.color, colorName: '自動抽色', fabric: d.fabric || '未知',
-            season: '四季', style: 'minimal', price: 0, wears: 0, status: 'available',
-            care: '依洗標清洗', waterproof: false, breathable: true, favorite: false, photoUrl: d.photoUrl
-          });
-        });
-        const n = batchDrafts.length;
-        batchDrafts = []; renderBatchDrafts(); saveState(); renderAll();
-        document.getElementById('dialog-add').close();
-        showToast(`✓ 已批次加入 ${n} 件衣物至你的數位衣櫥！`);
-      });
-
-      document.getElementById('form-single-add').addEventListener('submit', e => {
-        e.preventDefault();
-        if (!e.target.checkValidity()) { e.target.querySelector(':invalid')?.focus(); return; }
-        const item = {
-          id: 'u_' + Date.now(),
-          name: document.getElementById('add-name').value.trim(),
-          category: document.getElementById('add-cat').value,
-          silhouette: document.getElementById('add-sil').value,
-          color: document.getElementById('add-color').value,
-          colorName: '自訂色',
-          fabric: document.getElementById('add-fabric').value.trim() || '未知',
-          season: document.getElementById('add-season').value,
-          style: 'minimal',
-          price: Number(document.getElementById('add-price').value) || 0,
-          wears: 0,
-          status: 'available',
-          care: document.getElementById('add-care').value,
-          waterproof: document.getElementById('add-wp').checked,
-          breathable: true,
-          favorite: false
-        };
-        state.wardrobe.unshift(item); saveState(); e.target.reset();
-        document.getElementById('dialog-add').close(); renderAll();
-        showToast(`✓ 已將「${item.name}」加入數位衣櫥並立即納入 AI 穿搭！`);
-      });
-
-      document.getElementById('form-edit-item').addEventListener('submit', e => {
-        e.preventDefault();
-        if (!e.target.checkValidity()) { e.target.querySelector(':invalid')?.focus(); return; }
-        const it = getItem(document.getElementById('edit-id').value); if (!it) return;
-        it.name = document.getElementById('edit-name').value.trim();
-        it.status = document.getElementById('edit-status').value;
-        it.price = Number(document.getElementById('edit-price').value) || 0;
-        it.fabric = document.getElementById('edit-fabric').value.trim();
-        it.season = document.getElementById('edit-season').value;
-        it.care = document.getElementById('edit-care').value.trim();
-        saveState(); document.getElementById('dialog-detail').close(); renderAll();
-        showToast(`✓ 已儲存「${it.name}」的更新！`);
-      });
-
-      document.getElementById('btn-delete-item').addEventListener('click', () => {
-        const id = document.getElementById('edit-id').value;
-        state.wardrobe = state.wardrobe.filter(i => i.id !== id);
-        saveState(); document.getElementById('dialog-detail').close(); renderAll();
-        showToast('已從衣櫥刪除該單品。');
-      });
-
-      // Story export & Settings Data Privacy Controls
-      document.getElementById('btn-export-mirror-png').addEventListener('click', () => openStoryCard('mirror'));
-      document.getElementById('btn-export-waste-png').addEventListener('click', () => openStoryCard('waste'));
-      document.getElementById('btn-download-png').addEventListener('click', () => {
-        const a = document.createElement('a'); a.download = 'wardrobe-diary-card.png';
-        a.href = document.getElementById('share-canvas').toDataURL('image/png'); a.click();
-        showToast('已下載 9:16 分享圖卡 PNG！');
-      });
-
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a'); a.download = 'wardrobe-diary-backup.json';
-        a.href = URL.createObjectURL(blob); a.click();
-        showToast('已匯出你的衣櫥與穿搭日曆 JSON 備份！');
-      });
-      document.getElementById('btn-reset-demo').addEventListener('click', () => {
-        state = createDefaultState(); saveState(); renderAll();
-        document.getElementById('dialog-settings').close();
-        showToast('已重設回預設示範衣櫥與紀錄。');
-      });
-      document.getElementById('btn-clear-all').addEventListener('click', () => {
-        state = { ...createDefaultState(), wardrobe: [], calendar: {}, savedOutfits: [], feedback: { likes: [], dislikes: [], totalCount: 0 } };
-        saveState(); renderAll();
-        document.getElementById('dialog-settings').close();
-        showToast('已清空所有個人衣櫥與穿搭資料（可隨時點擊 90 秒快建重新開始）。');
-      });
-
-      // Boot
-      initDialogs();
-      initValidation();
-      renderAll();
-      switchView(state.activeView || 'home');
-    })();
-  </script>
+  <div id="wd-toast" class="fixed bottom-20 lg:bottom-6 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl text-xs font-semibold text-white shadow-xl bg-[#263d30]"></div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/weather.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>

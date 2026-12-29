@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f4ee">
+  <title>Wardrobe Diary 品牌合作中心 — B2B 高意圖缺件導購與歸因後台</title>
+  <meta name="description" content="Wardrobe Diary 獨立品牌合作中心：品牌申請、授權商品 Feed 與平量管理、CPC 與贊助 2D 試穿活動投放、即時 UTM 歸因與帳務稽核（示範後台）。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Honest Demo Notice -->
+  <div class="border-b border-[#dfd9cd] bg-[#efeae0] text-[#4c584e] text-xs px-4 py-2">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span><strong class="text-[#263d30]">品牌合作中心（互動示範後台）</strong>：所有價目與 ROI 為提案待驗證估算；你在本頁新增的授權 SKU（相容分 ≥ 0.75）會即時同步到消費者前台推薦流。</span>
+      <a href="./index.html" class="font-bold text-[#263d30] underline">← 返回消費者版衣櫥日記</a>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-30 bg-[#f7f4ee]/92 backdrop-blur-md border-b border-[#e3ddd2]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <div class="font-editorial text-lg font-bold leading-none">Wardrobe Diary <span class="font-sans text-xs font-semibold text-[#9a7448]">Brand Center</span></div>
+          <div class="text-[11px] text-[#667369] mt-0.5">獨立 B2B 品牌合作、商品 Feed 與歸因管理</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-topup-balance" class="btn-secondary px-3.5 py-1.5 text-xs">＋ 模擬儲值 NT$10,000</button>
+        <a href="./index.html" class="btn-primary px-4 py-1.5 text-xs">消費者前台 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <!-- KPI & Prepaid Balance Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="wd-card p-5">
+        <div class="text-xs text-[#667369]">品牌廣告儲值餘額（示範）</div>
+        <div id="b2b-balance" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">NT$15,000</div>
+        <div class="text-[11px] text-[#667369] mt-1">CPC NT$10–15 · 贊助試穿 NT$8–12（估算）</div>
+      </div>
+      <div class="wd-card p-5">
+        <div class="text-xs text-[#667369]">已上架授權商品 Feed</div>
+        <div id="b2b-sku-count" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">0 SKU</div>
+        <div class="text-[11px] text-[#44634c] mt-1">100% 具品牌授權與平量表</div>
+      </div>
+      <div class="wd-card p-5">
+        <div class="text-xs text-[#667369]">前台歸因有效點擊 (CPC)</div>
+        <div id="b2b-click-count" class="font-editorial text-2xl font-bold text-[#9a7448] tabular-nums mt-1">0 次</div>
+        <div id="b2b-click-spend" class="text-[11px] text-[#667369] mt-1 tabular-nums">累計扣款 NT$0</div>
+      </div>
+      <div class="wd-card p-5">
+        <div class="text-xs text-[#667369]">前台品牌贊助 2D 試穿</div>
+        <div id="b2b-tryon-count" class="font-editorial text-2xl font-bold text-[#263d30] tabular-nums mt-1">0 次</div>
+        <div id="b2b-tryon-spend" class="text-[11px] text-[#667369] mt-1 tabular-nums">累計贊助 NT$0</div>
+      </div>
+    </section>
+
+    <!-- Quality Score Gate + Product Feed Management -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 wd-card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold tracking-wider uppercase text-[#44634c]">AUTHORIZED PRODUCT FEED</div>
+            <h1 class="font-editorial text-xl font-bold mt-0.5">授權商品 Feed 與相容度閘門（≥ 0.75）</h1>
+          </div>
+        </div>
+        <div id="b2b-feed-list" class="space-y-2.5"></div>
+
+        <!-- Add Authorized SKU Form -->
+        <form id="form-add-sku" class="p-4 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] space-y-3" novalidate>
+          <div class="text-xs font-bold text-[#263d30]">＋ 新增授權商品至推薦 Feed（出價無法繞過 0.75 相容門檻）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <input id="sku-brand" type="text" required minlength="2" class="wd-input text-xs" placeholder="品牌名稱（例：PAZZO）">
+            <input id="sku-name" type="text" required minlength="2" class="wd-input text-xs" placeholder="商品名稱（例：防潑水長風衣）">
+            <input id="sku-price" type="number" min="200" max="50000" required value="2480" class="wd-input text-xs tabular-nums" placeholder="售價 NT$">
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <select id="sku-group" class="wd-input text-xs">
+              <option value="east_trench">對應場景：風衣缺件</option>
+              <option value="daan_knit">對應場景：針織開襟</option>
+              <option value="xinyi_blazer">對應場景：西裝外套</option>
+            </select>
+            <div>
+              <label for="sku-score" class="block text-[10px] text-[#667369]">模擬相容分 (≥0.75 才過關)</label>
+              <input id="sku-score" type="number" min="0.4" max="0.99" step="0.01" value="0.86" class="wd-input !py-1 text-xs tabular-nums">
+            </div>
+            <div>
+              <label for="sku-cpc" class="block text-[10px] text-[#667369]">CPC 出價 (NT$)</label>
+              <input id="sku-cpc" type="number" min="10" max="30" value="13" class="wd-input !py-1 text-xs tabular-nums">
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs pt-4 cursor-pointer">
+              <input id="sku-spon-tryon" type="checkbox" checked class="accent-[#263d30]"> 贊助 2D 試穿
+            </label>
+          </div>
+          <button type="submit" class="btn-primary px-5 py-2 text-xs">檢核門檻並寫入授權 Feed</button>
+        </form>
+      </div>
+
+      <!-- Right: Live Attribution Ledger + Brand Application -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="wd-card p-5 space-y-3">
+          <div class="text-[11px] font-bold tracking-wider uppercase text-[#9a7448]">LIVE UTM &amp; BILLING LEDGER</div>
+          <h2 class="text-base font-bold">即時可歸因計費事件流</h2>
+          <p class="text-xs text-[#667369]">到消費者前台「拍圖搜缺件」點擊官網或贊助試穿，事件會即時同步出現在這裡。</p>
+          <div id="b2b-events-log" class="space-y-1.5 max-h-52 overflow-y-auto text-[11px] font-mono text-[#4f5c52]"></div>
+        </div>
+
+        <div class="wd-card p-5 space-y-3">
+          <div class="text-[11px] font-bold tracking-wider uppercase text-[#44634c]">AI SIZING SAAS ROI</div>
+          <h2 class="text-base font-bold">品牌省退貨效益試算（估算假設）</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div><label for="roi-orders" class="block text-[11px] text-[#667369] mb-1">月出貨件數</label><input id="roi-orders" type="number" min="100" max="50000" step="100" value="1000" class="wd-input text-xs tabular-nums"></div>
+            <div><label for="roi-aov" class="block text-[11px] text-[#667369] mb-1">平均客單價 (NT$)</label><input id="roi-aov" type="number" min="300" max="15000" step="50" value="1280" class="wd-input text-xs tabular-nums"></div>
+          </div>
+          <div id="roi-box" class="p-3.5 rounded-2xl bg-[#e4ece1]/75 border border-[#c8d6c4] text-xs space-y-1"></div>
+        </div>
+
+        <div class="wd-card p-5 space-y-3">
+          <div class="text-[11px] font-bold tracking-wider uppercase text-[#44634c]">BRAND APPLICATION</div>
+          <h2 class="text-base font-bold">台灣服飾品牌合作試投申請</h2>
+          <form id="form-brand-apply" class="space-y-2.5 text-xs" novalidate>
+            <input id="app-brand" type="text" required minlength="2" class="wd-input text-xs" placeholder="品牌名稱">
+            <input id="app-url" type="url" required class="wd-input text-xs" placeholder="官方網站 https://...">
+            <input id="app-email" type="email" required class="wd-input text-xs" placeholder="聯絡窗口 Email">
+            <label class="flex items-start gap-2 text-[11px] text-[#586258] cursor-pointer">
+              <input id="app-consent" type="checkbox" required class="mt-0.5 accent-[#263d30]">
+              <span>確認商品圖片與平量尺寸具合法授權，並同意遵守「相容度 ≥ 0.75」與「透明合作贊助標示」規範。</span>
+            </label>
+            <button type="submit" class="btn-primary w-full py-2 text-xs">送出 Stage 0 試投申請（示範）</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="b2b-toast" class="fixed bottom-6 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl text-xs font-semibold text-white shadow-xl bg-[#263d30]"></div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/brand.js"></script>
+</body>
+</html>

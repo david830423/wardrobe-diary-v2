@@ -1,0 +1,242 @@
+/* Wardrobe Diary v2 — Shared Editorial Fashion-Tech Design System */
+:root {
+  --paper: #f7f4ee;
+  --paper-2: #f0ebe2;
+  --card: #fffdf9;
+  --ink: #1f2b23;
+  --muted: #667369;
+  --green: #263d30;
+  --green-2: #44634c;
+  --green-hover: #182a20;
+  --sage: #e4ece1;
+  --sand: #efe4d6;
+  --gold: #9a7448;
+  --line: #e3ddd2;
+  --danger: #b54035;
+  --danger-soft: #faeae8;
+  --blue: #465c70;
+  --blue-soft: #e8edf1;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans TC", Inter, "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: Georgia, "Noto Serif TC", serif;
+  letter-spacing: -0.02em;
+}
+
+/* Signature Brand Hanger Mark */
+.brand-mark {
+  width: 30px;
+  height: 24px;
+  border: 2px solid var(--green);
+  border-top: 0;
+  border-radius: 4px 4px 12px 12px;
+  position: relative;
+  flex-shrink: 0;
+}
+.brand-mark::before {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--green);
+  border-bottom: 0;
+  border-right: 0;
+  border-radius: 11px 0 0 0;
+  left: 7px;
+  top: -8px;
+  transform: rotate(45deg);
+}
+
+.wd-card {
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgba(38, 61, 48, 0.04);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+.wd-card-hover:hover {
+  border-color: #c3cfc0;
+  box-shadow: 0 14px 34px rgba(38, 61, 48, 0.08);
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background-color: var(--green);
+  color: #fffdf9;
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 160ms ease, transform 160ms ease;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background-color: var(--green-hover);
+  transform: translateY(-1px);
+}
+.btn-secondary {
+  background-color: var(--card);
+  color: var(--green);
+  border: 1px solid #c9d2c7;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease;
+  cursor: pointer;
+}
+.btn-secondary:hover {
+  background-color: var(--sage);
+  border-color: var(--green-2);
+}
+
+/* Desktop Accessible Nav Tabs (WCAG 1.4.1 non-color-only underline) */
+.nav-tab {
+  position: relative;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  border-radius: 0.5rem;
+  transition: color 150ms ease, background-color 150ms ease;
+  cursor: pointer;
+}
+.nav-tab:hover {
+  color: var(--green);
+  background-color: rgba(38, 61, 48, 0.04);
+}
+.nav-tab:focus-visible,
+.mobile-bottom-tab:focus-visible,
+.sub-pill:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.nav-tab[aria-selected="true"] {
+  color: var(--green);
+  font-weight: 700;
+}
+.nav-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.6rem -1px;
+  border-block-end: 2.5px solid var(--green);
+}
+
+/* Mobile Fixed Bottom Navigation */
+.mobile-bottom-tab {
+  color: var(--muted);
+  position: relative;
+  transition: color 150ms ease;
+  cursor: pointer;
+}
+.mobile-bottom-tab[aria-selected="true"] {
+  color: var(--green);
+  font-weight: 700;
+}
+.mobile-bottom-tab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  border-top: 2.5px solid var(--green);
+}
+
+.sub-pill {
+  border: 1px solid #d4dcd1;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 150ms ease;
+  cursor: pointer;
+}
+.sub-pill[aria-pressed="true"] {
+  background-color: var(--green);
+  border-color: var(--green);
+  color: #fffdf9;
+}
+
+/* Native Modal Dialogs + Scroll Containment (Modern Web Guidance) */
+dialog.wd-dialog {
+  max-width: min(94vw, 45rem);
+  width: 100%;
+  max-height: 88dvh;
+  margin: auto;
+  padding: 0;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background-color: var(--card);
+  color: var(--ink);
+  box-shadow: 0 28px 70px rgba(24, 38, 28, 0.24);
+  overscroll-behavior: contain;
+}
+dialog.wd-dialog:modal { overscroll-behavior: contain; }
+dialog.wd-dialog::backdrop {
+  background-color: rgba(24, 34, 27, 0.48);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Form Controls & Deferred :user-invalid Validation */
+.wd-input {
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid #d8d3c8;
+  border-radius: 12px;
+  padding: 0.52rem 0.78rem;
+  font-size: 0.86rem;
+  width: 100%;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.wd-input:focus {
+  outline: none;
+  border-color: var(--green-2);
+  box-shadow: 0 0 0 3px rgba(68, 99, 76, 0.14);
+}
+.wd-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--danger);
+  background-color: var(--danger-soft);
+}
+.wd-input:is(:user-valid, .user-valid-fallback) {
+  border-color: var(--green-2);
+}
+.wd-error-msg {
+  display: none;
+  color: var(--danger);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+.wd-input:is(:user-invalid, .user-invalid-fallback) + .wd-error-msg { display: block; }
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.wd-range { accent-color: var(--green); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-card, .btn-primary { transition: none; transform: none; }
+}
