@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>衣櫥日記 v2 — 懂你衣櫃的缺件濾網｜初版網站</title>
+  <meta name="description" content="C 端免費數位衣櫥與台灣微氣候穿搭網站：社群截圖搜相似防重複購買、缺件補齊計算、真實身材 AI 虛擬試穿與愛衣平量尺碼建議。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #FAF7F2;
+      --card: #FFFFFF;
+      --border: #E5DFD6;
+      --foreground: #1E2D40;
+      --muted-foreground: #5C6775;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #141920;
+        --card: #1C232D;
+        --border: #2C3645;
+        --foreground: #F2EFE9;
+        --muted-foreground: #9BA7B6;
+      }
+    }
+
+    /* Editorial Brand Tokens */
+    .wd-site {
+      --wd-navy: #1E2D40;
+      --wd-navy-soft: color-mix(in srgb, var(--card) 86%, #1E2D40 14%);
+      --wd-terracotta: #C55A2D;
+      --wd-terracotta-soft: color-mix(in srgb, var(--card) 88%, #C55A2D 12%);
+      --wd-teal: #1C7C6B;
+      --wd-teal-soft: color-mix(in srgb, var(--card) 88%, #1C7C6B 12%);
+      --wd-amber: #B4690E;
+      --wd-amber-soft: color-mix(in srgb, var(--card) 88%, #D9822B 12%);
+      --wd-paper-bg: color-mix(in srgb, var(--background) 93%, #D6BE9C 7%);
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+    }
+
+    .wd-bg {
+      background-color: var(--wd-paper-bg);
+    }
+
+    .wd-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+    .wd-card-hover:hover {
+      border-color: color-mix(in srgb, var(--wd-terracotta) 45%, var(--border));
+      box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--foreground) 16%, transparent);
+      transform: translateY(-1px);
+    }
+
+    /* Accessible Single-Row Horizontal Scrollable Tablist (Modern Web Guidance) */
+    .wd-tablist {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: inline proximity;
+      gap: 0.25rem;
+    }
+    .wd-tablist::-webkit-scrollbar { display: none; }
+
+    .wd-tab {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      border-radius: 0.375rem 0.375rem 0 0;
+      transition: color 160ms ease, background-color 160ms ease;
+    }
+    .wd-tab:hover {
+      color: var(--foreground);
+      background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
+    }
+    .wd-tab:focus-visible {
+      outline: 2px solid var(--wd-terracotta);
+      outline-offset: -2px;
+    }
+    .wd-tab[aria-selected="true"] {
+      color: var(--wd-terracotta);
+      font-weight: 600;
+    }
+    .wd-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0.45rem 0;
+      border-block-end: 3px solid var(--wd-terracotta);
+    }
+
+    /* Native Modal Dialogs + Scroll Containment (Modern Web Guidance) */
+    dialog.wd-dialog {
+      max-width: min(92vw, 42rem);
+      width: 100%;
+      max-height: 88dvh;
+      margin: auto;
+      padding: 0;
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--foreground);
+      box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.36);
+      overscroll-behavior: contain;
+    }
+    dialog.wd-dialog:modal { overscroll-behavior: contain; }
+    dialog.wd-dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    /* Deferred Form Validation (:user-invalid + fallback) */
+    .wd-input {
+      background-color: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      width: 100%;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .wd-input:focus {
+      outline: none;
+      border-color: var(--wd-terracotta);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--wd-terracotta) 18%, transparent);
+    }
+    .wd-input:is(:user-invalid, .user-invalid-fallback) {
+      border-color: #C8372D;
+      background-color: color-mix(in srgb, var(--card) 90%, #C8372D 10%);
+    }
+    .wd-input:is(:user-valid, .user-valid-fallback) {
+      border-color: var(--wd-teal);
+    }
+    .wd-error-msg {
+      display: none;
+      color: #C8372D;
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+    }
+    .wd-input:is(:user-invalid, .user-invalid-fallback) + .wd-error-msg { display: block; }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    @keyframes scanSweep {
+      0% { transform: translateY(0%); opacity: 0.9; }
+      50% { transform: translateY(96%); opacity: 0.35; }
+      100% { transform: translateY(0%); opacity: 0.9; }
+    }
+    .wd-scanline { animation: scanSweep 2.6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .wd-scanline { animation: none; }
+      .wd-card { transition: none; }
+    }
+
+    input[type="range"].wd-range { accent-color: var(--wd-terracotta); }
+  </style>
+</head>
+<body class="wd-site wd-bg min-h-screen antialiased">
+  <div id="live-announcer" aria-live="polite" class="visually-hidden"></div>
+
+  <!-- Sticky Website Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between gap-3 py-3">
+        <!-- Brand Mark -->
+        <button type="button" id="btn-brand-home" class="flex items-center gap-3 text-left min-w-0 group">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-white font-bold text-sm tracking-tight shadow-sm" style="background-color: var(--wd-navy);">
+            衣
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-base sm:text-lg font-bold tracking-tight truncate">衣櫥日記</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold" style="background-color: var(--wd-teal-soft); color: var(--wd-teal);">
+                NT$0 核心免費
+              </span>
+            </div>
+            <p class="text-[11px] text-[var(--muted-foreground)] truncate">懂你衣櫃的缺件濾網 · 台灣微氣候穿搭與 AI 實穿</p>
+          </div>
+        </button>
+
+        <!-- Right Status & Compliance Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-header-quota" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs hover:border-[var(--wd-terracotta)] transition-colors">
+            <span class="text-[var(--muted-foreground)]">免費試穿</span>
+            <strong id="header-quota-count" class="tabular-nums font-bold" style="color: var(--wd-terracotta);">2 / 2</strong>
+            <span class="text-[var(--muted-foreground)]">· 品牌贊助無限</span>
+          </button>
+          <button type="button" id="btn-open-compliance" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:border-[var(--wd-teal)] transition-colors">
+            <span aria-hidden="true">🛡️</span>
+            <span class="hidden sm:inline">四大合規紅線</span>
+            <span class="sm:hidden">合規</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Accessible Primary Section Tabs -->
+      <nav aria-label="網站主要功能" class="border-t border-[var(--border)] -mx-4 px-4 sm:mx-0 sm:px-0">
+        <div id="main-tablist" role="tablist" aria-label="衣櫥日記功能分頁" class="wd-tablist">
+          <button type="button" role="tab" id="tab-home" class="wd-tab" aria-selected="true" tabindex="0" data-panel="panel-home">
+            首頁 &amp; 今日穿搭
+          </button>
+          <button type="button" role="tab" id="tab-scanner" class="wd-tab" aria-selected="false" tabindex="-1" data-panel="panel-scanner">
+            截圖照妖鏡
+          </button>
+          <button type="button" role="tab" id="tab-closet" class="wd-tab" aria-selected="false" tabindex="-1" data-panel="panel-closet">
+            90 秒膠囊衣櫃 (<span id="nav-closet-count" class="tabular-nums">0</span>)
+          </button>
+          <button type="button" role="tab" id="tab-tryon" class="wd-tab" aria-selected="false" tabindex="-1" data-panel="panel-tryon">
+            AI 虛擬試穿 &amp; 尺碼
+          </button>
+          <button type="button" role="tab" id="tab-b2b" class="wd-tab" aria-selected="false" tabindex="-1" data-panel="panel-b2b">
+            品牌合作專區 (B2B)
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== PANEL 1: EDITORIAL HERO + TODAY'S MICROCLIMATE ==================== -->
+    <section id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+      <div class="space-y-8">
+        <!-- Editorial Website Hero -->
+        <div class="wd-card rounded-3xl overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left Copy & Instant Actions -->
+            <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+              <div class="space-y-4">
+                <div class="text-xs font-semibold uppercase tracking-widest" style="color: var(--wd-terracotta);">
+                  TAIWAN SMART WARDROBE · 免費雙邊穿搭平台
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-bold leading-tight tracking-tight">
+                  別買重複，<br class="hidden sm:inline">先看你的衣櫃真正缺哪一件
+                </h1>
+                <p class="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-xl">
+                  像 Google 地圖一樣核心永久免費：90 秒建立台灣膠囊衣櫃、每日 07:30 微氣候穿搭建議，丟入 IG／街拍截圖立即幫你攔截重複單品、計算缺件可新配幾套舊衣，並提供真實身形 2D 試穿與愛衣平量尺碼校準。
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button type="button" id="hero-go-scanner" class="px-5 py-3 rounded-xl text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90" style="background-color: var(--wd-terracotta);">
+                    📸 試玩「截圖照妖鏡」
+                  </button>
+                  <button type="button" id="hero-go-tryon" class="px-5 py-3 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90" style="background-color: var(--wd-navy);">
+                    ✨ 體驗 AI 實穿與尺碼
+                  </button>
+                  <button type="button" id="hero-go-capsule" class="px-4 py-3 rounded-xl text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--wd-teal)] transition-colors">
+                    ⚡ 90 秒建衣櫃
+                  </button>
+                </div>
+              </div>
+
+              <!-- Calm Trust Strip -->
+              <div class="grid grid-cols-3 gap-3 pt-5 border-t border-[var(--border)]">
+                <div>
+                  <div class="text-lg sm:text-xl font-bold tabular-nums" style="color: var(--wd-teal);">NT$0</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">核心衣櫥與微氣候免費</div>
+                </div>
+                <div>
+                  <div class="text-lg sm:text-xl font-bold tabular-nums">70 / 30</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">自然推薦與透明贊助隔離</div>
+                </div>
+                <div>
+                  <div class="text-lg sm:text-xl font-bold tabular-nums" style="color: var(--wd-navy);">24h</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">全身照自動銷毀不留存</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Real Street-Style Editorial Feature Card -->
+            <div class="lg:col-span-5 relative min-h-[340px] lg:min-h-full bg-[var(--background)] overflow-hidden group cursor-pointer" id="hero-lookbook-trigger">
+              <img id="hero-street-img" alt="台北東區卡其風衣街拍穿搭辨識示範" class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+
+              <!-- Interactive Floating Garment Recognition Tags -->
+              <div class="absolute top-4 left-4 flex flex-col gap-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/92 text-[#1C7C6B] shadow-sm backdrop-blur-sm">
+                  ✓ 衣櫃已有：白襯衫 · 深藍寬褲
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white shadow-sm" style="background-color: var(--wd-terracotta);">
+                  ★ 缺件補齊：卡其防潑水風衣
+                </span>
+              </div>
+
+              <div class="absolute bottom-4 inset-x-4 text-white space-y-1">
+                <div class="text-xs opacity-90">台北東區街拍 · 即時衣櫃比對示範</div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold">補這 1 件可新配 <span id="hero-new-fits" class="underline">+6 套</span> 舊衣</span>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#1E2D40]">點我比對 →</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Taiwan Microclimate Engine -->
+        <div class="space-y-4">
+          <div class="wd-card rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 text-xs font-semibold" style="color: var(--wd-terracotta);">
+                  <span>🌤️ 每日 07:30 台灣微氣候穿搭引擎</span>
+                  <span>·</span>
+                  <span id="streak-badge" class="tabular-nums" style="color: var(--wd-teal);">連續打卡 6 天</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-bold mt-1">依你的真實衣櫃與今日體感即時配搭</h2>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="select-city" class="visually-hidden">選擇台灣城市</label>
+                <select id="select-city" class="wd-input !w-auto text-xs font-medium">
+                  <option value="taipei">台北市 · 信義區</option>
+                  <option value="hsinchu">新竹縣 · 竹北市</option>
+                  <option value="taichung">台中市 · 西區</option>
+                  <option value="tainan">台南市 · 中西區</option>
+                  <option value="kaohsiung">高雄市 · 左營區</option>
+                </select>
+                <label for="select-weather" class="visually-hidden">選擇台灣天氣情境</label>
+                <select id="select-weather" class="wd-input !w-auto text-xs font-medium">
+                  <option value="plum_rain">梅雨鋒面 · 22°C · 濕度 88% · 降雨 80%</option>
+                  <option value="autumn_gap">秋涼溫差 · 19–27°C · 濕度 68% · 降雨 20%</option>
+                  <option value="summer_ac">盛夏強冷氣 · 34°C · 濕度 76% · 室內 22°C</option>
+                  <option value="winter_wet">東北季風濕冷 · 14°C · 濕度 85% · 降雨 65%</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2" role="group" aria-label="台灣通勤規則">
+                <span class="text-xs text-[var(--muted-foreground)] mr-1">通勤規則：</span>
+                <button type="button" class="commute-btn px-3 py-1.5 rounded-full text-xs font-medium border transition-colors" data-rule="scooter" aria-pressed="true">🛵 機車防風防潑水</button>
+                <button type="button" class="commute-btn px-3 py-1.5 rounded-full text-xs font-medium border transition-colors" data-rule="mrt_ac" aria-pressed="false">🚇 捷運＋強冷氣房</button>
+                <button type="button" class="commute-btn px-3 py-1.5 rounded-full text-xs font-medium border transition-colors" data-rule="smart_casual" aria-pressed="false">☕ 約會／商務休閒</button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-shuffle-outfit" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--wd-terracotta)]">↻ 換一套衣櫃組合</button>
+                <button type="button" id="btn-checkin-outfit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--wd-teal);">✓ 今日已穿打卡（降 CPW）</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Outfit Cards -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="rounded-xl p-4 border flex items-start gap-3" style="background-color: var(--wd-navy-soft); border-color: color-mix(in srgb, var(--wd-navy) 24%, var(--border));">
+                <div id="weather-icon" class="text-2xl leading-none shrink-0" aria-hidden="true">🌧️</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <strong id="weather-headline" class="text-sm font-bold"></strong>
+                    <span id="weather-metrics" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
+                  </div>
+                  <p id="weather-rule-tip" class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed"></p>
+                </div>
+              </div>
+
+              <div id="today-outfit-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+              <div id="today-gap-banner" class="wd-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+            </div>
+
+            <!-- Right: LINE 07:30 Free Reply Card Simulation -->
+            <aside class="lg:col-span-4">
+              <div class="wd-card rounded-2xl overflow-hidden flex flex-col h-full">
+                <div class="px-4 py-3 text-white flex items-center justify-between" style="background-color: var(--wd-navy);">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+                    <span class="text-xs font-semibold">LINE OA · 07:30 微氣候卡</span>
+                  </div>
+                  <span class="text-[11px] opacity-80">按鈕免費 Reply</span>
+                </div>
+                <div class="p-4 flex-1 space-y-3 bg-[var(--background)]/60">
+                  <div class="wd-card rounded-xl rounded-tl-none p-3 text-xs space-y-2">
+                    <p class="font-semibold">早安！點一下下方按鈕領取今日穿搭（採免費 Reply 回覆，不消耗群發推播費）：</p>
+                    <button type="button" id="btn-line-reply" class="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white hover:opacity-90" style="background-color: #06C755;">
+                      🌤️ 領取今日 07:30 穿搭建議
+                    </button>
+                  </div>
+                  <div id="line-reply-card" class="hidden space-y-2">
+                    <div class="flex justify-end">
+                      <span class="px-3 py-1.5 rounded-xl rounded-tr-none text-xs text-white" style="background-color: #06C755;">早安，請給我今天的穿搭卡！</span>
+                    </div>
+                    <div class="wd-card rounded-xl rounded-tl-none p-3 text-xs space-y-2">
+                      <div class="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
+                        <span class="font-bold" id="line-card-title"></span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold" style="background-color: var(--wd-teal-soft); color: var(--wd-teal);">100% 舊衣</span>
+                      </div>
+                      <ul id="line-card-items" class="space-y-1 text-[var(--muted-foreground)]"></ul>
+                      <div class="pt-1.5 border-t border-[var(--border)] flex items-center justify-between">
+                        <span class="text-[11px] text-[var(--muted-foreground)]">推播成本 NT$0</span>
+                        <button type="button" id="btn-line-jump-scanner" class="text-xs font-semibold underline" style="color: var(--wd-terracotta);">拍圖搜缺件 →</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="p-3 border-t border-[var(--border)] bg-[var(--card)] flex items-center justify-between text-xs">
+                  <span class="text-[var(--muted-foreground)]">Phase 2：旅行打包／送洗提醒</span>
+                  <button type="button" id="btn-open-travel" class="font-semibold hover:underline" style="color: var(--wd-terracotta);">查看清單 →</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 2: VISUAL SEARCH & GAP CHECKER ==================== -->
+    <section id="panel-scanner" role="tabpanel" aria-labelledby="tab-scanner" hidden>
+      <div class="space-y-6">
+        <div class="wd-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--wd-terracotta);">
+              殺手功能一 · 截圖照妖鏡 × 衣櫃缺件補齊
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold mt-1 tracking-tight">丟入 IG／小紅書截圖或街拍：先勸退重複消費，再推高相容缺件</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              🔒 私有向量隔離：你的截圖僅在本機／私有端比對，絕不公開上架。推薦流嚴守 70/30 自然與贊助隔離（品質分數 ≥ 0.75）。
+            </p>
+          </div>
+          <button type="button" id="btn-generate-mirror-card" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold text-white hover:opacity-90" style="background-color: var(--wd-navy);">
+            📸 生成「別買重複！」限動診斷卡
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Real Taipei Street Photo + Detection Overlay + Upload -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="wd-card rounded-2xl p-4 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold">1. 切換台灣街拍實景或上傳截圖</h3>
+                <label for="screenshot-upload" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white hover:opacity-90" style="background-color: var(--wd-terracotta);">
+                  <span>↑ 上傳我的截圖</span>
+                  <input id="screenshot-upload" type="file" accept="image/*" class="visually-hidden">
+                </label>
+              </div>
+
+              <!-- 3 Real Lookbook Presets -->
+              <div class="grid grid-cols-3 gap-2" role="group" aria-label="台灣街拍示範">
+                <button type="button" class="preset-btn p-2 rounded-xl border text-left text-xs transition-colors" data-preset="east_trench" aria-pressed="true">
+                  <div class="font-bold truncate">台北東區風衣</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] truncate">卡其風衣＋白襯衫</div>
+                </button>
+                <button type="button" class="preset-btn p-2 rounded-xl border text-left text-xs transition-colors" data-preset="daan_knit" aria-pressed="false">
+                  <div class="font-bold truncate">大安日系咖啡</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] truncate">燕麥開襟＋牛仔褲</div>
+                </button>
+                <button type="button" class="preset-btn p-2 rounded-xl border text-left text-xs transition-colors" data-preset="xinyi_blazer" aria-pressed="false">
+                  <div class="font-bold truncate">信義俐落通勤</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] truncate">陶土西外＋深寬褲</div>
+                </button>
+              </div>
+
+              <!-- Real Photography Detection Viewport -->
+              <div id="scanner-viewport" class="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--background)] aspect-[3/4]"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[var(--muted-foreground)]">辨識色票：</span>
+                  <div id="detected-palette" class="flex items-center gap-1"></div>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
+                  台灣濕度 75%+ 材質篩選中
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Honest Closet Check & 70/30 Recommendations -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="wd-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold">2. 誠實衣櫃比對（防重複購買照妖鏡）</h3>
+                  <p class="text-xs text-[var(--muted-foreground)]">已掃描你衣櫃裡的 <span id="scanner-closet-total" class="tabular-nums font-bold">0</span> 件單品，先標示已擁有的款式</p>
+                </div>
+                <div id="scanner-savings-pill" class="px-3 py-1 rounded-full text-xs font-bold tabular-nums" style="background-color: var(--wd-teal-soft); color: var(--wd-teal);"></div>
+              </div>
+              <div id="scanner-garment-breakdown" class="space-y-2.5"></div>
+            </div>
+
+            <div class="wd-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold">3. 缺件補齊推薦（70/30 透明自然與贊助隔離）</h3>
+                  <p class="text-xs text-[var(--muted-foreground)]">僅品質分數 ≥ 0.75 且有合適尺碼庫存之台灣授權品牌可進入優先推薦</p>
+                </div>
+                <span class="text-[11px] px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">
+                  每組最多 1 席合作贊助 ＋ 2 席自然推薦
+                </span>
+              </div>
+              <div id="scanner-recommendations" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 3: 90s CAPSULE WARDROBE & CPW WASTE CARD ==================== -->
+    <section id="panel-closet" role="tabpanel" aria-labelledby="tab-closet" hidden>
+      <div class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="wd-card rounded-2xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">數位衣櫃總件數</div>
+            <div id="stat-total-items" class="text-2xl font-bold tabular-nums mt-1">0 件</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">核心永久免費 · 免綁卡</div>
+          </div>
+          <div class="wd-card rounded-2xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">衣櫃總估值</div>
+            <div id="stat-total-value" class="text-2xl font-bold tabular-nums mt-1" style="color: var(--wd-navy);">NT$0</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">同步「我衣櫃值多少？」</div>
+          </div>
+          <div class="wd-card rounded-2xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">平均單次穿著成本 (CPW)</div>
+            <div id="stat-avg-cpw" class="text-2xl font-bold tabular-nums mt-1" style="color: var(--wd-teal);">NT$0</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">越常穿越划算</div>
+          </div>
+          <div class="wd-card rounded-2xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">吃灰警戒（穿 ≤ 1 次）</div>
+            <div id="stat-dust-items" class="text-2xl font-bold tabular-nums mt-1" style="color: var(--wd-terracotta);">0 件</div>
+            <div id="stat-dust-value" class="text-[11px] text-[var(--muted-foreground)] mt-1 tabular-nums">閒置金額 NT$0</div>
+          </div>
+        </div>
+
+        <div class="wd-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="衣櫃分類篩選">
+            <button type="button" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border" data-cat="all" aria-pressed="true">全部</button>
+            <button type="button" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border" data-cat="outerwear" aria-pressed="false">外套</button>
+            <button type="button" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border" data-cat="top" aria-pressed="false">上衣</button>
+            <button type="button" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border" data-cat="bottom" aria-pressed="false">下著</button>
+            <button type="button" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border" data-cat="accessory" aria-pressed="false">鞋包</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-open-capsule-wizard" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background-color: var(--wd-terracotta);">⚡ 90 秒台灣膠囊快建</button>
+            <button type="button" id="btn-open-add-item" class="px-3 py-2 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--background)]">＋ 自訂衣物</button>
+            <button type="button" id="btn-generate-waste-card" class="px-3 py-2 rounded-xl text-xs font-semibold text-white" style="background-color: var(--wd-navy);">📊 閒置浪費圖卡</button>
+            <button type="button" id="btn-open-friend-share" class="px-3 py-2 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--background)]">🤝 好友互借連結</button>
+          </div>
+        </div>
+
+        <div id="closet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 4: REAL PHOTO VIRTUAL TRY-ON & AI SIZING ==================== -->
+    <section id="panel-tryon" role="tabpanel" aria-labelledby="tab-tryon" hidden>
+      <div class="space-y-6">
+        <div class="wd-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--wd-terracotta);">
+              殺手功能二 · 2D 真實身形試穿 × 愛衣平量 AI 尺碼建議
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold mt-1 tracking-tight">實穿效果前後對比 ＋ 多源平量校準，降低尺碼退貨</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              <span class="text-[var(--muted-foreground)]">非合作免費配額：</span>
+              <strong id="tryon-quota-display" class="tabular-nums font-bold" style="color: var(--wd-terracotta);">2 / 2 次/月</strong>
+            </div>
+            <div class="px-3 py-2 rounded-xl border" style="background-color: var(--wd-teal-soft); border-color: color-mix(in srgb, var(--wd-teal) 35%, transparent); color: var(--wd-teal);">
+              <strong>合作品牌商品：贊助免費</strong>
+            </div>
+            <button type="button" id="btn-topup-credits" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] font-medium hover:border-[var(--wd-terracotta)]">
+              加購點數 (NT$249/50點)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Real Photorealistic Virtual Try-On with Before/After Compare Slider -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="wd-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="tryon-product-select" class="text-sm font-bold">選擇試穿商品</label>
+                <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)] text-xs" role="group" aria-label="試穿模式">
+                  <button type="button" class="stage-btn px-2.5 py-1 rounded-md font-medium" data-stage="2d" aria-pressed="true">2D 實穿 (MVP)</button>
+                  <button type="button" class="stage-btn px-2.5 py-1 rounded-md font-medium" data-stage="semi3d" aria-pressed="false">半 3D 多角度 (P2)</button>
+                </div>
+              </div>
+
+              <select id="tryon-product-select" class="wd-input text-xs font-medium"></select>
+
+              <!-- Photorealistic Try-On Studio Frame -->
+              <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span id="tryon-router-badge" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+                  <span id="tryon-sponsor-tag" class="px-2 py-0.5 rounded font-semibold"></span>
+                </div>
+
+                <!-- Visual Stage -->
+                <div id="tryon-stage-visual" class="relative mx-auto max-w-[330px] aspect-[3/4] rounded-xl overflow-hidden border border-[var(--border)] bg-[#ECE6DC]"></div>
+
+                <!-- Interactive Before / After Reveal Slider (when rendered) -->
+                <div id="tryon-compare-wrap" class="hidden space-y-1">
+                  <div class="flex justify-between text-[11px] font-medium">
+                    <label for="compare-slider">左右滑動對比：原穿搭 ↔ AI 實穿</label>
+                    <span id="compare-readout" class="tabular-nums" style="color: var(--wd-terracotta);">100% 試穿效果</span>
+                  </div>
+                  <input id="compare-slider" type="range" min="0" max="100" value="100" class="w-full wd-range">
+                </div>
+
+                <!-- Semi-3D Multi-View Angle Control -->
+                <div id="semi3d-controls" class="hidden pt-2 border-t border-[var(--border)] space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <label for="angle-slider" class="font-medium">半 3D 視角模擬（Phase 2 高單價品牌解鎖）</label>
+                    <span id="angle-readout" class="font-mono tabular-nums font-semibold" style="color: var(--wd-terracotta);">0° 正面</span>
+                  </div>
+                  <input id="angle-slider" type="range" min="-30" max="30" step="15" value="0" class="w-full wd-range">
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="body-photo-upload" class="cursor-pointer px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:border-[var(--wd-teal)]">
+                  🧍 上傳我的全身照（24h 自動銷毀）
+                  <input id="body-photo-upload" type="file" accept="image/*" class="visually-hidden">
+                </label>
+                <button type="button" id="btn-run-tryon" class="px-4 py-2 rounded-xl text-xs font-semibold text-white hover:opacity-90" style="background-color: var(--wd-terracotta);">
+                  ✨ 立即生成 2D 實穿效果
+                </button>
+              </div>
+
+              <p class="text-[11px] text-[var(--muted-foreground)] leading-relaxed border-t border-[var(--border)] pt-3">
+                ※ 透明免責：AI 試穿為視覺示意、尺碼採「愛衣平量＋品牌實測表」交叉校準（非實測保證）。原始全身照 24 小時自動銷毀，絕不作共用模型訓練。
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Multi-Source AI Sizing Calibration -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="wd-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold">AI 尺碼建議（身高體重 ＋ 愛衣平量 ＋ 品牌表）</h3>
+                  <p class="text-xs text-[var(--muted-foreground)]">交叉校準肩寬、胸寬與衣長，避免單張照片盲猜誤差</p>
+                </div>
+                <button type="button" id="btn-autofill-fav" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--wd-teal)]">
+                  帶入最合身愛衣
+                </button>
+              </div>
+
+              <form id="sizing-form" class="space-y-3" novalidate>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="input-height" class="block text-xs font-medium mb-0.5">身高 (cm)</label>
+                    <span id="hint-height" class="block text-[11px] text-[var(--muted-foreground)] mb-1">140–200 cm</span>
+                    <input id="input-height" type="number" min="140" max="200" value="164" required aria-describedby="hint-height" data-error="err-height" class="wd-input tabular-nums">
+                    <div id="err-height" class="wd-error-msg"><span role="img" aria-label="錯誤">⚠️</span> 請輸入 140 至 200 cm。</div>
+                  </div>
+                  <div>
+                    <label for="input-weight" class="block text-xs font-medium mb-0.5">體重 (kg)</label>
+                    <span id="hint-weight" class="block text-[11px] text-[var(--muted-foreground)] mb-1">35–130 kg</span>
+                    <input id="input-weight" type="number" min="35" max="130" value="54" required aria-describedby="hint-weight" data-error="err-weight" class="wd-input tabular-nums">
+                    <div id="err-weight" class="wd-error-msg"><span role="img" aria-label="錯誤">⚠️</span> 請輸入 35 至 130 kg。</div>
+                  </div>
+                  <div class="col-span-2 sm:col-span-1">
+                    <label for="input-fit-pref" class="block text-xs font-medium mb-0.5">穿著偏好</label>
+                    <span class="block text-[11px] text-[var(--muted-foreground)] mb-1">寬裕度權重</span>
+                    <select id="input-fit-pref" class="wd-input">
+                      <option value="slim">偏合身俐落</option>
+                      <option value="regular" selected>適中微鬆</option>
+                      <option value="oversized">日系寬鬆感</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]/70 space-y-2">
+                  <div class="text-xs font-semibold">衣櫃裡最合身愛衣平量（cm）</div>
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label for="input-shoulder" class="block text-[11px] text-[var(--muted-foreground)] mb-0.5">肩寬 (34–58)</label>
+                      <input id="input-shoulder" type="number" min="34" max="58" step="0.5" value="41" required data-error="err-shoulder" class="wd-input tabular-nums text-xs">
+                      <div id="err-shoulder" class="wd-error-msg">34–58 cm</div>
+                    </div>
+                    <div>
+                      <label for="input-chest" class="block text-[11px] text-[var(--muted-foreground)] mb-0.5">胸寬 (40–72)</label>
+                      <input id="input-chest" type="number" min="40" max="72" step="0.5" value="52" required data-error="err-chest" class="wd-input tabular-nums text-xs">
+                      <div id="err-chest" class="wd-error-msg">40–72 cm</div>
+                    </div>
+                    <div>
+                      <label for="input-length" class="block text-[11px] text-[var(--muted-foreground)] mb-0.5">衣長 (50–120)</label>
+                      <input id="input-length" type="number" min="50" max="120" step="0.5" value="98" required data-error="err-length" class="wd-input tabular-nums text-xs">
+                      <div id="err-length" class="wd-error-msg">50–120 cm</div>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white hover:opacity-90" style="background-color: var(--wd-navy);">
+                  計算品牌平量合身信心區間
+                </button>
+              </form>
+
+              <div id="sizing-result" class="rounded-xl border p-4 space-y-3" style="background-color: var(--wd-teal-soft); border-color: color-mix(in srgb, var(--wd-teal) 35%, transparent);"></div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                      <th class="py-1.5 pr-2 font-medium">品牌尺碼</th>
+                      <th class="py-1.5 px-2 font-medium">肩寬 (cm)</th>
+                      <th class="py-1.5 px-2 font-medium">胸寬 (cm)</th>
+                      <th class="py-1.5 px-2 font-medium">衣長 (cm)</th>
+                      <th class="py-1.5 pl-2 font-medium">合身信心</th>
+                    </tr>
+                  </thead>
+                  <tbody id="brand-size-table" class="tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 5: B2B BRAND PORTAL & UNIT ECONOMICS ==================== -->
+    <section id="panel-b2b" role="tabpanel" aria-labelledby="tab-b2b" hidden>
+      <div class="space-y-6">
+        <div class="wd-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--wd-terracotta);">
+              B2B 品牌優先推薦 × 省退貨 ROI × AI 算力控管
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold mt-1 tracking-tight">為台灣 D2C 服飾與選物店提供「可歸因高意圖導購＋降退貨」引擎</h2>
+          </div>
+          <button type="button" id="btn-reset-demo" class="self-start md:self-auto px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--wd-terracotta)]">
+            ↺ 重設示範數據
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="wd-card rounded-2xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">即時缺件導購點擊 (CPC)</div>
+            <div id="b2b-clicks" class="text-2xl font-bold tabular-nums mt-1">0 次</div>
+            <div id="b2b-cpc-rev" class="text-[11px] text-[var(--muted-foreground)] mt-1 tabular-nums"></div>
+          </div>
+          <div class="wd-card rounded-2xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">品牌贊助 2D 試穿</div>
+            <div id="b2b-tryons" class="text-2xl font-bold tabular-nums mt-1" style="color: var(--wd-terracotta);">0 次</div>
+            <div id="b2b-tryon-rev" class="text-[11px] text-[var(--muted-foreground)] mt-1 tabular-nums"></div>
+          </div>
+          <div class="wd-card rounded-2xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">受控每 MAU 月成本</div>
+            <div class="text-2xl font-bold tabular-nums mt-1" style="color: var(--wd-teal);">NT$2.80</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">從 NT$29.7 壓降 90.6%</div>
+          </div>
+          <div class="wd-card rounded-2xl p-4">
+            <div class="text-xs text-[var(--muted-foreground)]">基準單月損益兩平</div>
+            <div class="text-2xl font-bold tabular-nums mt-1">4.3 萬 MAU</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-1">搭配 ~22 家付費品牌 (M14)</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-5">
+            <div class="wd-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div>
+                <h3 class="text-sm font-bold">品質分數 ≥ 0.75 防業配閘門模擬器</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">相關度未達 0.75 一律拒登，即使出高價 CPC 也無法洗版</p>
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <label for="sim-relevance">視覺與衣櫃相容度分數</label>
+                    <strong id="sim-relevance-val" class="tabular-nums">0.84</strong>
+                  </div>
+                  <input id="sim-relevance" type="range" min="0.40" max="0.98" step="0.02" value="0.84" class="w-full wd-range">
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <label for="sim-cpc">品牌出價 CPC (NT$ / 點擊)</label>
+                    <strong id="sim-cpc-val" class="tabular-nums">NT$12</strong>
+                  </div>
+                  <input id="sim-cpc" type="range" min="8" max="25" step="1" value="12" class="w-full wd-range">
+                </div>
+              </div>
+              <div id="sim-gate-output" class="rounded-xl p-3.5 text-xs border"></div>
+            </div>
+
+            <div class="wd-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div>
+                <h3 class="text-sm font-bold">品牌省退貨 ROI 試算（AI 尺碼建議 SaaS）</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">依據 Coresight &amp; Alvanon (2026) 退貨率 23.4% 與逆物流成本 15% 估算</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="roi-orders" class="block text-xs font-medium mb-1">月出貨件數</label>
+                  <input id="roi-orders" type="number" min="100" max="50000" step="100" value="1000" class="wd-input tabular-nums text-xs">
+                </div>
+                <div>
+                  <label for="roi-aov" class="block text-xs font-medium mb-1">平均客單價 (NT$)</label>
+                  <input id="roi-aov" type="number" min="300" max="15000" step="50" value="1280" class="wd-input tabular-nums text-xs">
+                </div>
+              </div>
+              <div id="roi-output" class="rounded-xl p-3.5 border space-y-1.5 text-xs" style="background-color: var(--wd-teal-soft); border-color: color-mix(in srgb, var(--wd-teal) 35%, transparent);"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-5">
+            <div class="wd-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">每萬 MAU AI 算力成本控管與多路 Router</h3>
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold" style="background-color: var(--wd-teal-soft); color: var(--wd-teal);">貢獻毛利 61.8%</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                      <th class="py-1.5 pr-2 font-medium">成本項目</th>
+                      <th class="py-1.5 px-2 font-medium">控費路由策略</th>
+                      <th class="py-1.5 pl-2 text-right font-medium">月估算</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border)] tabular-nums">
+                    <tr><td class="py-2 pr-2 font-medium">衣物去背</td><td class="py-2 px-2 text-[var(--muted-foreground)]">SnapEdit $0.096 × 15K</td><td class="py-2 pl-2 text-right">NT$1,440</td></tr>
+                    <tr><td class="py-2 pr-2 font-medium">以圖搜單品＋缺件</td><td class="py-2 px-2 text-[var(--muted-foreground)]">熱門款向量快取</td><td class="py-2 pl-2 text-right">NT$1,600</td></tr>
+                    <tr><td class="py-2 pr-2 font-medium">AI 尺碼建議</td><td class="py-2 px-2 text-[var(--muted-foreground)]">平量規則＋輕量模型</td><td class="py-2 pl-2 text-right">NT$420</td></tr>
+                    <tr><td class="py-2 pr-2 font-medium">免費 2D 試穿配額</td><td class="py-2 px-2 text-[var(--muted-foreground)]">限 2 次/月 · FASHN/Fitroom 路由</td><td class="py-2 pl-2 text-right">NT$13,800</td></tr>
+                    <tr><td class="py-2 pr-2 font-medium">LINE OA 互動</td><td class="py-2 px-2 text-[var(--muted-foreground)]">晨間按鈕免費 Reply 替代盲推</td><td class="py-2 pl-2 text-right">NT$7,200</td></tr>
+                    <tr class="font-bold"><td class="py-2 pr-2">受控邊際總計</td><td class="py-2 px-2 text-[var(--muted-foreground)] font-normal">含 CDN 攤提 NT$3,540</td><td class="py-2 pl-2 text-right" style="color: var(--wd-teal);">NT$28,000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="wd-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <h3 class="text-sm font-bold">即時 UTM 歸因事件流（前台互動即時寫入）</h3>
+              <div id="b2b-utm-log" class="space-y-1 text-[11px] text-[var(--muted-foreground)] max-h-36 overflow-y-auto font-mono"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[var(--border)] mt-12 py-6 text-center text-xs text-[var(--muted-foreground)]">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>衣櫥日記 v2 初版預覽 · C 端核心永久免費 · 透明贊助 · 拒絕暗黑扣款</span>
+      <span>AI 試穿與尺碼建議僅供參考，非實測保證 · 全身照 24h 自動銷毀</span>
+    </div>
+  </footer>
+
+  <!-- ==================== NATIVE MODAL DIALOGS ==================== -->
+  <dialog id="dialog-capsule" class="wd-dialog" closedby="any" aria-labelledby="dialog-capsule-title">
+    <div class="p-5 border-b border-[var(--border)] flex items-center justify-between sticky top-0 bg-[var(--card)] z-10">
+      <div>
+        <h2 id="dialog-capsule-title" class="text-base font-bold">⚡ 90 秒免拍「台灣膠囊衣櫃」快建精靈</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">點選你衣櫃裡已有的基本款，立即開啟微氣候穿搭與防重複比對</p>
+      </div>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-lg border border-[var(--border)]">✕</button></form>
+    </div>
+    <div id="capsule-picker-grid" class="p-5 grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[58dvh] overflow-y-auto"></div>
+    <div class="p-4 border-t border-[var(--border)] bg-[var(--card)] flex items-center justify-between">
+      <span id="capsule-selected-summary" class="text-xs font-medium text-[var(--muted-foreground)]"></span>
+      <form method="dialog"><button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white" style="background-color: var(--wd-terracotta);">完成建檔</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-add-item" class="wd-dialog !max-w-md" closedby="any" aria-labelledby="dialog-add-title">
+    <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+      <h2 id="dialog-add-title" class="text-base font-bold">＋ 新增自訂衣物</h2>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-lg border border-[var(--border)]">✕</button></form>
+    </div>
+    <form id="form-add-item" class="p-5 space-y-3.5" novalidate>
+      <div>
+        <label for="add-name" class="block text-xs font-medium mb-0.5">單品名稱</label>
+        <span id="hint-add-name" class="block text-[11px] text-[var(--muted-foreground)] mb-1">例：防潑水霧灰連帽外套（2–30 字）</span>
+        <input id="add-name" type="text" required minlength="2" maxlength="30" aria-describedby="hint-add-name" data-error="err-add-name" class="wd-input">
+        <div id="err-add-name" class="wd-error-msg"><span role="img" aria-label="錯誤">⚠️</span> 請輸入至少 2 個字的單品名稱。</div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="add-category" class="block text-xs font-medium mb-1">分類</label>
+          <select id="add-category" class="wd-input">
+            <option value="outerwear">外套</option><option value="top">上衣</option><option value="bottom">下著</option><option value="accessory">鞋包</option>
+          </select>
+        </div>
+        <div>
+          <label for="add-silhouette" class="block text-xs font-medium mb-1">版型款式</label>
+          <select id="add-silhouette" class="wd-input">
+            <option value="trench">風衣</option><option value="blazer">西裝外套</option><option value="windbreaker">防風連帽外套</option>
+            <option value="cardigan">針織開襟衫</option><option value="shirt">襯衫</option><option value="tee">T-Shirt / 衛衣</option>
+            <option value="trousers">寬褲 / 西裝褲</option><option value="jeans">直筒牛仔褲</option><option value="boots">切爾西防水靴</option><option value="bag">斜背通勤包</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label for="add-color" class="block text-xs font-medium mb-1">代表色</label>
+          <input id="add-color" type="color" value="#C8B294" class="w-full h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 cursor-pointer">
+        </div>
+        <div>
+          <label for="add-price" class="block text-xs font-medium mb-1">購入價 (NT$)</label>
+          <input id="add-price" type="number" min="0" max="200000" value="1290" required data-error="err-add-price" class="wd-input tabular-nums">
+          <div id="err-add-price" class="wd-error-msg">請輸入有效金額</div>
+        </div>
+        <div>
+          <label for="add-wears" class="block text-xs font-medium mb-1">已穿次數</label>
+          <input id="add-wears" type="number" min="0" max="999" value="1" required class="wd-input tabular-nums">
+        </div>
+      </div>
+      <div>
+        <label for="add-photo" class="block text-xs font-medium mb-1">上傳單品實拍圖（選填）</label>
+        <input id="add-photo" type="file" accept="image/*" class="wd-input text-xs">
+      </div>
+      <div class="flex items-center gap-4 text-xs">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="add-waterproof" type="checkbox" class="accent-[var(--wd-teal)]"> 防潑水／防風</label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="add-breathable" type="checkbox" checked class="accent-[var(--wd-teal)]"> 透氣適合台灣濕熱</label>
+      </div>
+      <div class="pt-2 flex justify-end gap-2">
+        <button type="button" id="btn-cancel-add" class="px-4 py-2 rounded-xl text-xs font-medium border border-[var(--border)]">取消</button>
+        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-white" style="background-color: var(--wd-terracotta);">加入我的衣櫃</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-share-card" class="wd-dialog !max-w-md" closedby="any" aria-labelledby="dialog-share-title">
+    <div class="p-4 border-b border-[var(--border)] flex items-center justify-between">
+      <h2 id="dialog-share-title" class="text-sm font-bold">限動分享圖卡預覽 (9:16)</h2>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-lg border border-[var(--border)]">✕</button></form>
+    </div>
+    <div class="p-5 flex flex-col items-center gap-4">
+      <canvas id="share-card-canvas" width="540" height="840" class="w-full max-w-[300px] rounded-2xl border border-[var(--border)] shadow-md"></canvas>
+      <button type="button" id="btn-download-story" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white" style="background-color: var(--wd-terracotta);">↓ 下載 PNG 分享至 IG 限動</button>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-compliance" class="wd-dialog !max-w-lg" closedby="any" aria-labelledby="dialog-compliance-title">
+    <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+      <h2 id="dialog-compliance-title" class="text-base font-bold">🛡️ 衣櫥日記 v2 · 四大資料與合規紅線（Day 1 落實）</h2>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-lg border border-[var(--border)]">✕</button></form>
+    </div>
+    <div class="p-5 space-y-3 text-xs leading-relaxed">
+      <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]"><div class="font-bold mb-0.5" style="color: var(--wd-teal);">1. 全身照 24 小時自動銷毀</div><p class="text-[var(--muted-foreground)]">僅存去識別身形數值供尺碼校準，絕不作共用 AI 模型訓練，符合台灣《個資法》告知義務。</p></div>
+      <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]"><div class="font-bold mb-0.5" style="color: var(--wd-teal);">2. 社群截圖私有向量隔離</div><p class="text-[var(--muted-foreground)]">用戶上傳之 IG／小紅書截圖與街拍僅供私有端比對，絕不公開上架。</p></div>
+      <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]"><div class="font-bold mb-0.5" style="color: var(--wd-teal);">3. 100% 授權商品庫 Feed</div><p class="text-[var(--muted-foreground)]">推薦流商品圖與平量表 100% 來自官方聯盟 API 或合作品牌授權後台，杜絕著作權爭議。</p></div>
+      <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]"><div class="font-bold mb-0.5" style="color: var(--wd-teal);">4. 透明贊助標示與 AI 免責</div><p class="text-[var(--muted-foreground)]">嚴守 70/30 自然/贊助隔離與「合作贊助」標示；AI 試穿與尺碼為參考值非實測保證，且絕無暗黑試用扣款。</p></div>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-phase2" class="wd-dialog !max-w-lg" closedby="any" aria-labelledby="dialog-phase2-title">
+    <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+      <h2 id="dialog-phase2-title" class="text-base font-bold">Phase 2 預覽</h2>
+      <form method="dialog"><button type="submit" aria-label="關閉" class="w-8 h-8 rounded-lg border border-[var(--border)]">✕</button></form>
+    </div>
+    <div id="dialog-phase2-body" class="p-5 text-xs space-y-3"></div>
+  </dialog>
+
+  <div id="wd-toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl text-xs font-medium text-white shadow-lg" style="background-color: var(--wd-navy);"></div>
+
+  <script>
+    (() => {
+      // Embedded real editorial fashion photography (base64 JPEG data URIs)
+      const IMG_ASSETS = {
+        east_trench: "./assets/east_trench.jpg",
+        daan_knit: "./assets/daan_knit.jpg",
+        xinyi_blazer: "./assets/xinyi_blazer.jpg",
+        tryon_base: "./assets/tryon_base.jpg",
+        tryon_trench: "./assets/tryon_trench.jpg",
+        tryon_knit: "./assets/tryon_knit.jpg",
+        tryon_blazer: "./assets/tryon_blazer.jpg"
+      };
+
+      const STORAGE_KEY = 'wardrobe_diary_v2_preview_state_v2';
+
+      const CAPSULE_CATALOG = [
+        { id: 'c1', name: '高支棉純白寬鬆襯衫', category: 'top', silhouette: 'shirt', color: '#F5F4F0', colorName: '純白', price: 1180, wears: 18, waterproof: false, breathable: true },
+        { id: 'c2', name: '垂墜感深海藍落地寬褲', category: 'bottom', silhouette: 'trousers', color: '#243144', colorName: '深海藍', price: 1580, wears: 22, waterproof: false, breathable: true },
+        { id: 'c3', name: '防潑水霧黑機車連帽外套', category: 'outerwear', silhouette: 'windbreaker', color: '#2E3238', colorName: '霧黑', price: 2480, wears: 15, waterproof: true, breathable: true },
+        { id: 'c4', name: '280g 重磅米白素面短 T', category: 'top', silhouette: 'tee', color: '#EFECE4', colorName: '米白', price: 690, wears: 26, waterproof: false, breathable: true },
+        { id: 'c5', name: '中腰復古藍直筒牛仔褲', category: 'bottom', silhouette: 'jeans', color: '#4B698A', colorName: '丹寧藍', price: 1680, wears: 14, waterproof: false, breathable: false },
+        { id: 'c6', name: '防潑水短筒霧面切爾西靴', category: 'accessory', silhouette: 'boots', color: '#2A2624', colorName: '深黑', price: 2890, wears: 11, waterproof: true, breathable: false },
+        { id: 'c7', name: '柔霧灰微寬版圓領衛衣', category: 'top', silhouette: 'tee', color: '#9BA0A6', colorName: '霧灰', price: 1280, wears: 1, waterproof: false, breathable: false },
+        { id: 'c8', name: '焦糖皮革通勤斜背包', category: 'accessory', silhouette: 'bag', color: '#8C5332', colorName: '焦糖棕', price: 3200, wears: 19, waterproof: true, breathable: true },
+        { id: 'c9', name: '卡其防潑水中長版風衣', category: 'outerwear', silhouette: 'trench', color: '#C8B294', colorName: '卡其', price: 3680, wears: 0, waterproof: true, breathable: true },
+        { id: 'c10', name: '燕麥色粗針織開襟毛衣', category: 'outerwear', silhouette: 'cardigan', color: '#D7C8B4', colorName: '燕麥', price: 1890, wears: 0, waterproof: false, breathable: true },
+        { id: 'c11', name: '陶土棕微墊肩俐落西外', category: 'outerwear', silhouette: 'blazer', color: '#A65437', colorName: '陶土棕', price: 2980, wears: 0, waterproof: false, breathable: true },
+        { id: 'c12', name: '亞麻混紡象牙白打褶長褲', category: 'bottom', silhouette: 'trousers', color: '#EAE4D8', colorName: '象牙白', price: 1480, wears: 1, waterproof: false, breathable: true }
+      ];
+
+      const DEFAULT_WARDROBE_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c12'];
+
+      const BRAND_PRODUCTS = [
+        {
+          id: 'p_trench_spon', name: '防潑水輕量抗皺卡其風衣', brand: 'STUDIO DOE 台灣設計選物',
+          category: 'outerwear', silhouette: 'trench', color: '#C8B294', price: 3480,
+          sponsored: true, qualityScore: 0.92, cpc: 12, tryOnFee: 9,
+          tryOnImageKey: 'tryon_trench', styleGroup: 'east_trench',
+          weatherFit: '防潑水表層＋透氣背衩，適合台北梅雨 20–24°C',
+          sizeChart: [
+            { size: 'S', shoulder: 39.5, chest: 50, length: 96 },
+            { size: 'M', shoulder: 42.5, chest: 55, length: 100 },
+            { size: 'L', shoulder: 45.0, chest: 59, length: 104 }
+          ]
+        },
+        {
+          id: 'p_trench_org1', name: '日系棉質防風短版卡其外套', brand: 'PLAIN-ME 聯盟授權館',
+          category: 'outerwear', silhouette: 'trench', color: '#BFA787', price: 2680,
+          sponsored: false, qualityScore: 0.87, cpc: 0, tryOnFee: 0,
+          tryOnImageKey: 'tryon_trench', styleGroup: 'east_trench',
+          weatherFit: '輕防風斜紋布，機車通勤不易捲擺',
+          sizeChart: [
+            { size: 'S', shoulder: 40, chest: 51, length: 68 },
+            { size: 'M', shoulder: 42, chest: 55, length: 71 },
+            { size: 'L', shoulder: 44.5, chest: 58, length: 74 }
+          ]
+        },
+        {
+          id: 'p_trench_org2', name: '都會極簡霧杏色長風衣', brand: 'PAZZO 官方授權 Feed',
+          category: 'outerwear', silhouette: 'trench', color: '#D4C3AC', price: 2190,
+          sponsored: false, qualityScore: 0.81, cpc: 0, tryOnFee: 0,
+          tryOnImageKey: 'tryon_trench', styleGroup: 'east_trench',
+          weatherFit: '中薄磅數，冷氣房與春秋溫差皆宜',
+          sizeChart: [
+            { size: 'S', shoulder: 39, chest: 49, length: 102 },
+            { size: 'M', shoulder: 41.5, chest: 53.5, length: 106 },
+            { size: 'L', shoulder: 44, chest: 57, length: 110 }
+          ]
+        },
+        {
+          id: 'p_knit_spon', name: '透氣親膚燕麥色寬版針織開襟衫', brand: 'MEIER.Q 台灣品牌館',
+          category: 'outerwear', silhouette: 'cardigan', color: '#D7C8B4', price: 1680,
+          sponsored: true, qualityScore: 0.90, cpc: 11, tryOnFee: 9,
+          tryOnImageKey: 'tryon_knit', styleGroup: 'daan_knit',
+          weatherFit: '棉混紡不悶癢，專為捷運＋強冷氣房溫差設計',
+          sizeChart: [
+            { size: 'S', shoulder: 40, chest: 51, length: 60 },
+            { size: 'M', shoulder: 42.5, chest: 55, length: 63 },
+            { size: 'L', shoulder: 45, chest: 59, length: 66 }
+          ]
+        },
+        {
+          id: 'p_knit_org1', name: '華夫格柔霧米排釦外套', brand: 'NET 聯盟商品庫',
+          category: 'outerwear', silhouette: 'cardigan', color: '#E2D6C5', price: 990,
+          sponsored: false, qualityScore: 0.83, cpc: 0, tryOnFee: 0,
+          tryOnImageKey: 'tryon_knit', styleGroup: 'daan_knit',
+          weatherFit: '純棉透氣結構，好清洗不易起毛球',
+          sizeChart: [
+            { size: 'S', shoulder: 39, chest: 49, length: 58 },
+            { size: 'M', shoulder: 41.5, chest: 53, length: 61 },
+            { size: 'L', shoulder: 44, chest: 57, length: 64 }
+          ]
+        },
+        {
+          id: 'p_blazer_spon', name: '抗皺涼感陶土棕俐落西裝外套', brand: 'MO-BO 台灣自訂款',
+          category: 'outerwear', silhouette: 'blazer', color: '#A65437', price: 2780,
+          sponsored: true, qualityScore: 0.91, cpc: 14, tryOnFee: 10,
+          tryOnImageKey: 'tryon_blazer', styleGroup: 'xinyi_blazer',
+          weatherFit: '抗皺涼感紗線，塞機車車廂取出仍挺拔',
+          sizeChart: [
+            { size: 'S', shoulder: 39, chest: 49, length: 69 },
+            { size: 'M', shoulder: 41.5, chest: 53, length: 72 },
+            { size: 'L', shoulder: 44, chest: 57, length: 75 }
+          ]
+        },
+        {
+          id: 'p_blazer_org1', name: '微寬肩栗子褐單釦西外', brand: 'LOVFEE 官方授權 Feed',
+          category: 'outerwear', silhouette: 'blazer', color: '#8D523A', price: 1980,
+          sponsored: false, qualityScore: 0.84, cpc: 0, tryOnFee: 0,
+          tryOnImageKey: 'tryon_blazer', styleGroup: 'xinyi_blazer',
+          weatherFit: '薄墊肩修身剪裁，適合商務簡報與約會',
+          sizeChart: [
+            { size: 'S', shoulder: 38.5, chest: 48.5, length: 68 },
+            { size: 'M', shoulder: 41, chest: 52.5, length: 71 },
+            { size: 'L', shoulder: 43.5, chest: 56.5, length: 74 }
+          ]
+        }
+      ];
+
+      const STREET_PRESETS = {
+        east_trench: {
+          title: '台北東區街拍 · 卡其風衣層次',
+          imageKey: 'east_trench',
+          palette: ['#C8B294', '#F5F4F0', '#243144', '#8C5332'],
+          styleGroup: 'east_trench',
+          garments: [
+            { label: '卡其防潑水中長版風衣', category: 'outerwear', silhouette: 'trench', color: '#C8B294', box: { left: 28, top: 28, width: 44, height: 46 } },
+            { label: '寬鬆純白襯衫', category: 'top', silhouette: 'shirt', color: '#F5F4F0', box: { left: 43, top: 30, width: 15, height: 19 } },
+            { label: '深海藍垂墜落地寬褲', category: 'bottom', silhouette: 'trousers', color: '#243144', box: { left: 40, top: 50, width: 22, height: 42 } }
+          ]
+        },
+        daan_knit: {
+          title: '大安區咖啡廳街拍 · 燕麥開襟穿搭',
+          imageKey: 'daan_knit',
+          palette: ['#D7C8B4', '#EFECE4', '#4B698A'],
+          styleGroup: 'daan_knit',
+          garments: [
+            { label: '燕麥色粗針織開襟衫', category: 'outerwear', silhouette: 'cardigan', color: '#D7C8B4', box: { left: 32, top: 35, width: 34, height: 29 } },
+            { label: '重磅米白圓領素 T', category: 'top', silhouette: 'tee', color: '#EFECE4', box: { left: 43, top: 37, width: 14, height: 17 } },
+            { label: '復古藍直筒牛仔褲', category: 'bottom', silhouette: 'jeans', color: '#4B698A', box: { left: 38, top: 54, width: 22, height: 38 } }
+          ]
+        },
+        xinyi_blazer: {
+          title: '信義區通勤街拍 · 陶土西裝外套',
+          imageKey: 'xinyi_blazer',
+          palette: ['#A65437', '#F5F4F0', '#243144'],
+          styleGroup: 'xinyi_blazer',
+          garments: [
+            { label: '陶土棕俐落西裝外套', category: 'outerwear', silhouette: 'blazer', color: '#A65437', box: { left: 30, top: 28, width: 37, height: 32 } },
+            { label: '純白高支棉襯衫', category: 'top', silhouette: 'shirt', color: '#F5F4F0', box: { left: 43, top: 29, width: 14, height: 18 } },
+            { label: '深色高腰西裝寬褲', category: 'bottom', silhouette: 'trousers', color: '#243144', box: { left: 37, top: 48, width: 23, height: 40 } }
+          ]
+        }
+      };
+
+      const WEATHER_SCENARIOS = {
+        plum_rain: { icon: '🌧️', label: '梅雨鋒面', temp: 22, feel: 21, humidity: 88, rain: 80, needWaterproof: true, needBreathable: true, tip: '高濕度 88% 且陣雨機率高！優先挑選防潑水外套＋短筒防水靴，內搭透氣純棉白襯衫。' },
+        autumn_gap: { icon: '⛅', label: '秋涼早晚溫差', temp: 23, feel: 22, humidity: 68, rain: 20, needWaterproof: false, needBreathable: true, tip: '日夜溫差達 8°C，採「輕薄內搭＋好穿脫外罩」洋蔥式層次。' },
+        summer_ac: { icon: '☀️', label: '盛夏高溫＋強冷氣房', temp: 34, feel: 37, humidity: 76, rain: 15, needWaterproof: false, needBreathable: true, tip: '戶外體感 37°C、室內 22°C！透氣內搭＋垂墜寬褲，隨身帶輕外罩防著涼。' },
+        winter_wet: { icon: '🌬️', label: '東北季風濕冷', temp: 14, feel: 11, humidity: 85, rain: 65, needWaterproof: true, needBreathable: false, tip: '台灣濕冷體感僅 11°C！防風防潑水表層鎖住暖空氣最關鍵。' }
+      };
+
+      const CITY_NAMES = { taipei: '台北市信義區', hsinchu: '新竹縣竹北市', taichung: '台中市西區', tainan: '台南市中西區', kaohsiung: '高雄市左營區' };
+      const COMMUTE_TIPS = {
+        scooter: '🛵 機車通勤：鎖定防風拉鍊袖口與深色耐髒下著。',
+        mrt_ac: '🚇 捷運＋冷氣房：重視透氣內搭與好收納外罩。',
+        smart_casual: '☕ 約會／商務：低飽和大地色＋深海藍展現俐落質感。'
+      };
+
+      function createDefaultState() {
+        return {
+          wardrobe: CAPSULE_CATALOG.filter(i => DEFAULT_WARDROBE_IDS.includes(i.id)).map(i => ({ ...i })),
+          streak: 6,
+          freeTryOnLeft: 2,
+          paidCredits: 0,
+          b2bClicks: 0,
+          b2bSponsoredTryOns: 0,
+          utmEvents: [],
+          city: 'taipei',
+          weather: 'plum_rain',
+          commuteRule: 'scooter',
+          outfitSeed: 0,
+          activePreset: 'east_trench',
+          uploadedScreenshotUrl: null,
+          uploadedColors: null,
+          activeTryOnProductId: 'p_trench_spon',
+          tryOnStage: '2d',
+          tryOnAngle: 0,
+          comparePct: 100,
+          bodyPhotoUrl: null,
+          tryOnRendered: true,
+          catFilter: 'all'
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          return { ...createDefaultState(), ...JSON.parse(raw), uploadedScreenshotUrl: null, bodyPhotoUrl: null };
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, uploadedScreenshotUrl: null, bodyPhotoUrl: null }));
+        } catch {}
+      }
+
+      let state = loadState();
+
+      // Tailored SVG Garment Flat-Lays (for closet & breakdown cards)
+      function shadeHex(hex, percent) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const r = Math.min(255, Math.max(0, (num >> 16) + percent));
+        const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + percent));
+        const b = Math.min(255, Math.max(0, (num & 0x0000FF) + percent));
+        return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+      }
+
+      function renderGarmentVisual(item, sizeClass = 'w-16 h-16') {
+        if (item.photoUrl) {
+          return `<img src="${item.photoUrl}" alt="${item.name}" class="${sizeClass} rounded-lg object-cover shrink-0">`;
+        }
+        const color = item.color || '#C8B294';
+        const dark = shadeHex(color, -26);
+        const light = shadeHex(color, 18);
+        const stroke = 'rgba(30,45,64,0.32)';
+        let inner = '';
+        switch (item.silhouette) {
+          case 'trench':
+            inner = `<path d="M34 18 L50 14 L66 18 L82 32 L74 62 L66 60 L69 38 L67 86 L33 86 L31 38 L34 60 L26 62 L18 32 Z" fill="${color}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/><path d="M38 17 L50 35 L62 17" fill="${light}" stroke="${stroke}" stroke-width="1.2"/><line x1="50" y1="35" x2="50" y2="86" stroke="${dark}" stroke-width="1.2"/><rect x="32" y="51" width="36" height="5" rx="1.5" fill="${dark}"/>`;
+            break;
+          case 'blazer':
+            inner = `<path d="M33 18 L50 15 L67 18 L82 32 L75 64 L66 62 L69 38 L67 78 L33 78 L31 38 L34 62 L25 64 L18 32 Z" fill="${color}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/><path d="M39 17 L50 42 L61 17" fill="${light}" stroke="${stroke}" stroke-width="1.2"/><circle cx="50" cy="52" r="2" fill="${dark}"/>`;
+            break;
+          case 'windbreaker':
+            inner = `<path d="M38 14 Q50 8 62 14 L67 22 L83 34 L76 62 L67 60 L69 38 L67 78 L33 78 L31 38 L33 60 L24 62 L17 34 L33 22 Z" fill="${color}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/><line x1="50" y1="20" x2="50" y2="78" stroke="${light}" stroke-width="1.5" stroke-dasharray="2 1"/>`;
+            break;
+          case 'cardigan':
+            inner = `<path d="M34 18 L43 18 L50 38 L57 18 L66 18 L82 32 L76 64 L67 62 L69 38 L67 78 L33 78 L31 38 L33 62 L24 64 L18 32 Z" fill="${color}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/><line x1="50" y1="38" x2="50" y2="78" stroke="${dark}" stroke-width="1.4"/><circle cx="50" cy="48" r="1.8" fill="${dark}"/><circle cx="50" cy="60" r="1.8" fill="${dark}"/>`;
+            break;
+          case 'shirt':
+            inner = `<path d="M36 17 L50 22 L64 17 L82 30 L76 62 L67 60 L69 38 L67 80 L33 80 L31 38 L33 60 L24 62 L18 30 Z" fill="${color}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/><path d="M37 17 L46 27 L50 22 L54 27 L63 17" fill="${light}" stroke="${stroke}" stroke-width="1.2"/><line x1="50" y1="22" x2="50" y2="80" stroke="${dark}" stroke-width="1"/>`;
+            break;
+          case 'tee':
+            inner = `<path d="M36 18 Q50 26 64 18 L82 30 L75 45 L67 42 L67 80 L33 80 L33 42 L25 45 L18 30 Z" fill="${color}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/><path d="M38 19 Q50 29 62 19" fill="none" stroke="${dark}" stroke-width="1.6"/>`;
+            break;
+          case 'trousers':
+            inner = `<path d="M32 16 L68 16 L74 86 L54 86 L50 42 L46 86 L26 86 Z" fill="${color}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/><rect x="32" y="16" width="36" height="6" fill="${dark}" opacity="0.4"/>`;
+            break;
+          case 'jeans':
+            inner = `<path d="M33 16 L67 16 L70 86 L54 86 L50 40 L46 86 L30 86 Z" fill="${color}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/><line x1="50" y1="16" x2="50" y2="36" stroke="${light}" stroke-width="1.2"/>`;
+            break;
+          case 'boots':
+            inner = `<path d="M36 24 L56 24 L56 58 Q68 62 76 70 L76 78 L32 78 L32 62 Z" fill="${color}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/><rect x="32" y="73" width="44" height="6" rx="2" fill="${dark}"/>`;
+            break;
+          default:
+            inner = `<path d="M34 34 Q50 10 66 34" fill="none" stroke="${dark}" stroke-width="2.5"/><rect x="24" y="34" width="52" height="44" rx="6" fill="${color}" stroke="${stroke}" stroke-width="1.5"/><rect x="46" y="51" width="8" height="7" rx="1.5" fill="#D4AF37"/>`;
+        }
+        return `<svg viewBox="0 0 100 100" class="${sizeClass} shrink-0" aria-hidden="true">${inner}</svg>`;
+      }
+
+      // Color Similarity & Compatibility Engine
+      function hexToRgb(hex) {
+        const n = parseInt(hex.replace('#', ''), 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+      function colorDistance(a, b) {
+        const x = hexToRgb(a), y = hexToRgb(b);
+        return Math.sqrt((x.r - y.r) ** 2 + (x.g - y.g) ** 2 + (x.b - y.b) ** 2);
+      }
+      function findOwnedDuplicate(g) {
+        let best = null, bestScore = 0;
+        for (const item of state.wardrobe) {
+          if (item.category !== g.category) continue;
+          const colorSim = Math.max(0, 1 - colorDistance(item.color, g.color) / 260);
+          const silBonus = item.silhouette === g.silhouette ? 0.32 : 0.12;
+          const score = Math.min(0.98, colorSim * 0.68 + silBonus);
+          if (score > bestScore) { bestScore = score; best = item; }
+        }
+        return bestScore >= 0.72 ? { item: best, similarity: Math.round(bestScore * 100) } : null;
+      }
+      function calculateNewOutfitsCount(cat) {
+        const tops = state.wardrobe.filter(i => i.category === 'top').length;
+        const bottoms = state.wardrobe.filter(i => i.category === 'bottom').length;
+        const outer = state.wardrobe.filter(i => i.category === 'outerwear').length;
+        if (cat === 'outerwear') return Math.max(3, Math.min(18, tops * bottoms));
+        if (cat === 'top') return Math.max(2, Math.min(15, bottoms * Math.max(1, outer)));
+        if (cat === 'bottom') return Math.max(2, Math.min(15, tops * Math.max(1, outer)));
+        return Math.max(3, tops + bottoms);
+      }
+
+      // Toast & Live Announcer
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById('wd-toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+        const ann = document.getElementById('live-announcer');
+        ann.textContent = '';
+        setTimeout(() => { ann.textContent = msg; }, 50);
+      }
+
+      // Light-Dismiss Dialog Fallback (Modern Web Guidance)
+      function initDialogs() {
+        document.querySelectorAll('dialog.wd-dialog').forEach(dialog => {
+          if (!('closedBy' in HTMLDialogElement.prototype)) {
+            dialog.addEventListener('click', (e) => {
+              if (e.target !== dialog) return;
+              const r = dialog.getBoundingClientRect();
+              const inside = r.top <= e.clientY && e.clientY <= r.top + r.height && r.left <= e.clientX && e.clientX <= r.left + r.width;
+              if (!inside) dialog.close();
+            });
+          }
+        });
+      }
+
+      // Accessible Deferred Form Validation (:user-invalid + fallback)
+      function initAccessibleValidation() {
+        const supports = CSS.supports('selector(:user-invalid)');
+        const dirty = new WeakMap();
+        const linkError = (el, shown) => {
+          const id = el.dataset.error;
+          if (!id) return;
+          const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(x => x && x !== id);
+          if (shown) ids.push(id);
+          if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+          else el.removeAttribute('aria-describedby');
+        };
+        const sync = (el, force = false) => {
+          if (!el.matches?.('input, select, textarea')) return;
+          let invalid = false;
+          if (supports) invalid = el.matches(':user-invalid');
+          else if (force || dirty.get(el)?.blurred) {
+            invalid = !el.validity.valid;
+            el.classList.toggle('user-invalid-fallback', invalid);
+            el.classList.toggle('user-valid-fallback', !invalid);
+          }
+          el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+          linkError(el, invalid);
+        };
+        document.querySelectorAll('input, select, textarea').forEach(el => el.setAttribute('aria-invalid', 'false'));
+        document.addEventListener('blur', (e) => {
+          if (e.target.matches?.('input, select, textarea')) {
+            const st = dirty.get(e.target) || {}; st.blurred = true; dirty.set(e.target, st); sync(e.target);
+          }
+        }, true);
+        document.addEventListener('input', (e) => { if (e.target.matches?.('input, select, textarea')) sync(e.target); });
+        document.addEventListener('invalid', (e) => sync(e.target, true), true);
+      }
+
+      // Accessible Tabs Controller
+      const tabs = [...document.querySelectorAll('#main-tablist [role="tab"]')];
+      function activateTab(targetTab, focusTab = false) {
+        tabs.forEach(t => {
+          const sel = t === targetTab;
+          t.setAttribute('aria-selected', String(sel));
+          t.tabIndex = sel ? 0 : -1;
+          const panel = document.getElementById(t.dataset.panel);
+          if (panel) panel.hidden = !sel;
+        });
+        targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (focusTab) targetTab.focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => activateTab(tab));
+        tab.addEventListener('keydown', (e) => {
+          const idx = tabs.indexOf(tab);
+          if (e.key === 'ArrowRight') { e.preventDefault(); activateTab(tabs[(idx + 1) % tabs.length], true); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); activateTab(tabs[(idx - 1 + tabs.length) % tabs.length], true); }
+          if (e.key === 'Home') { e.preventDefault(); activateTab(tabs[0], true); }
+          if (e.key === 'End') { e.preventDefault(); activateTab(tabs[tabs.length - 1], true); }
+        });
+      });
+
+      // Panel 1: Hero & Today's Outfit
+      function pickTodayOutfit() {
+        const sc = WEATHER_SCENARIOS[state.weather];
+        const byCat = cat => state.wardrobe.filter(i => i.category === cat);
+        const pick = (list, wp) => {
+          if (!list.length) return null;
+          const scored = list.map(item => ({
+            item,
+            s: (wp && item.waterproof ? 4 : 0) + (sc.needBreathable && item.breathable ? 2 : 0) + (state.commuteRule === 'scooter' && item.waterproof ? 3 : 0)
+          })).sort((a, b) => b.s - a.s);
+          return scored[state.outfitSeed % Math.min(scored.length, 3)].item;
+        };
+        return {
+          outerwear: pick(byCat('outerwear'), sc.needWaterproof),
+          top: pick(byCat('top'), false),
+          bottom: pick(byCat('bottom'), false),
+          accessory: pick(byCat('accessory'), sc.needWaterproof)
+        };
+      }
+
+      function renderHomePanel() {
+        document.getElementById('hero-street-img').src = IMG_ASSETS.east_trench;
+        const newFits = calculateNewOutfitsCount('outerwear');
+        document.getElementById('hero-new-fits').textContent = `+${newFits} 套`;
+
+        const sc = WEATHER_SCENARIOS[state.weather];
+        document.getElementById('select-city').value = state.city;
+        document.getElementById('select-weather').value = state.weather;
+        document.getElementById('streak-badge').textContent = `連續打卡 ${state.streak} 天`;
+        document.getElementById('weather-icon').textContent = sc.icon;
+        document.getElementById('weather-headline').textContent = `${CITY_NAMES[state.city]} · ${sc.label} ${sc.temp}°C`;
+        document.getElementById('weather-metrics').textContent = `體感 ${sc.feel}°C ｜ 濕度 ${sc.humidity}% ｜ 降雨機率 ${sc.rain}%`;
+        document.getElementById('weather-rule-tip').textContent = `${sc.tip} ${COMMUTE_TIPS[state.commuteRule]}`;
+
+        document.querySelectorAll('.commute-btn').forEach(btn => {
+          const active = btn.dataset.rule === state.commuteRule;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.style.backgroundColor = active ? 'var(--wd-navy)' : 'var(--background)';
+          btn.style.color = active ? '#FFFFFF' : 'var(--foreground)';
+          btn.style.borderColor = active ? 'var(--wd-navy)' : 'var(--border)';
+        });
+
+        const outfit = pickTodayOutfit();
+        const slots = [
+          { key: 'outerwear', label: '外層防禦' },
+          { key: 'top', label: '內搭上衣' },
+          { key: 'bottom', label: '下著版型' },
+          { key: 'accessory', label: '鞋包收尾' }
+        ];
+
+        const grid = document.getElementById('today-outfit-grid');
+        grid.innerHTML = slots.map(slot => {
+          const item = outfit[slot.key];
+          if (!item) {
+            return `<div class="wd-card rounded-xl p-3 flex flex-col items-center justify-center text-center min-h-[176px] border-dashed"><div class="text-xs text-[var(--muted-foreground)]">${slot.label}缺件</div><button type="button" class="mt-2 text-xs font-semibold underline open-capsule-inline" style="color: var(--wd-terracotta);">90 秒補齊</button></div>`;
+          }
+          const cpw = item.wears > 0 ? Math.round(item.price / item.wears) : item.price;
+          return `
+            <div class="wd-card wd-card-hover rounded-xl p-3 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-[var(--muted-foreground)]">${slot.label}</span>
+                ${item.waterproof ? `<span class="px-1.5 py-0.5 rounded font-medium" style="background-color: var(--wd-teal-soft); color: var(--wd-teal);">防潑水</span>` : `<span class="px-1.5 py-0.5 rounded bg-[var(--background)] text-[var(--muted-foreground)]">${item.colorName}</span>`}
+              </div>
+              <div class="my-2 flex justify-center">${renderGarmentVisual(item, 'w-20 h-20')}</div>
+              <div>
+                <div class="text-xs font-bold leading-snug line-clamp-2">${item.name}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-1 tabular-nums">已穿 ${item.wears} 次 · CPW $${cpw}</div>
+              </div>
+            </div>`;
+        }).join('');
+        grid.querySelectorAll('.open-capsule-inline').forEach(b => b.addEventListener('click', openCapsuleDialog));
+
+        const hasTrench = state.wardrobe.some(i => i.silhouette === 'trench');
+        const banner = document.getElementById('today-gap-banner');
+        banner.innerHTML = hasTrench
+          ? `<div class="text-xs"><strong style="color: var(--wd-teal);">✓ 你的衣櫃已完備本季微氣候所需單品！</strong><span class="text-[var(--muted-foreground)] ml-1">打卡可即時降低平均 CPW。</span></div><button type="button" id="banner-go-closet" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)]">查看衣櫃 CPW 報告</button>`
+          : `<div class="text-xs"><strong style="color: var(--wd-terracotta);">💡 微氣候缺口提醒：</strong><span class="text-[var(--muted-foreground)]">補進 1 件防潑水卡其風衣，立刻與舊衣新配出 <strong class="text-[var(--foreground)]">+${newFits} 套</strong> 造型。</span></div><button type="button" id="banner-go-scanner" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background-color: var(--wd-terracotta);">用截圖照妖鏡比對 →</button>`;
+        document.getElementById('banner-go-scanner')?.addEventListener('click', () => activateTab(document.getElementById('tab-scanner')));
+        document.getElementById('banner-go-closet')?.addEventListener('click', () => activateTab(document.getElementById('tab-closet')));
+
+        document.getElementById('line-card-title').textContent = `${CITY_NAMES[state.city].slice(0, 2)} ${sc.temp}°C · ${sc.label}`;
+        document.getElementById('line-card-items').innerHTML = slots.map(s => outfit[s.key] ? `<li>• <strong>${s.label}：</strong>${outfit[s.key].name}</li>` : '').join('');
+      }
+
+      // Panel 2: Visual Search Scanner with Real Street-Style Photography
+      function renderScannerPanel() {
+        const preset = STREET_PRESETS[state.activePreset];
+        document.getElementById('scanner-closet-total').textContent = state.wardrobe.length;
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          const active = btn.dataset.preset === state.activePreset && !state.uploadedScreenshotUrl;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.style.borderColor = active ? 'var(--wd-terracotta)' : 'var(--border)';
+          btn.style.backgroundColor = active ? 'var(--wd-terracotta-soft)' : 'var(--background)';
+        });
+
+        let savedAmount = 0;
+        let missingPiece = null;
+        const results = preset.garments.map((g, idx) => {
+          const checkColor = (state.uploadedColors && state.uploadedColors[idx]) ? state.uploadedColors[idx] : g.color;
+          const dup = findOwnedDuplicate({ ...g, color: checkColor });
+          if (dup) savedAmount += dup.item.price;
+          else if (!missingPiece) missingPiece = g;
+          return { g, dup };
+        });
+
+        const viewport = document.getElementById('scanner-viewport');
+        const imgSrc = state.uploadedScreenshotUrl || IMG_ASSETS[preset.imageKey];
+        const boxesHtml = state.uploadedScreenshotUrl
+          ? `<div class="absolute inset-6 border-2 border-dashed rounded-xl pointer-events-none" style="border-color: var(--wd-terracotta);"></div>`
+          : results.map(({ g, dup }) => `
+              <div class="absolute rounded-lg border-2 pointer-events-none" style="left:${g.box.left}%; top:${g.box.top}%; width:${g.box.width}%; height:${g.box.height}%; border-color:${dup ? '#1C7C6B' : '#C55A2D'}; border-style:${dup ? 'dashed' : 'solid'}; background:${dup ? 'rgba(28,124,107,0.08)' : 'rgba(197,90,45,0.10)'};">
+                <span class="absolute -top-5 left-0 px-1.5 py-0.5 rounded text-[10px] font-bold text-white whitespace-nowrap shadow-sm" style="background-color:${dup ? '#1C7C6B' : '#C55A2D'};">
+                  ${dup ? '✓ 已有' : '★ 缺件'} ${g.label.slice(0, 6)}
+                </span>
+              </div>`).join('');
+
+        viewport.innerHTML = `
+          <img src="${imgSrc}" alt="${preset.title}" class="w-full h-full object-cover object-top">
+          ${boxesHtml}
+          <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/70 text-white backdrop-blur-sm">
+            ${state.uploadedScreenshotUrl ? '🔒 私有截圖 · 僅本機抽色比對' : preset.title}
+          </div>
+          ${state.uploadedScreenshotUrl ? `<button type="button" id="btn-clear-upload" class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/75 text-white hover:bg-black">清除照片</button>` : ''}
+          <div class="wd-scanline absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#C55A2D] to-transparent pointer-events-none"></div>`;
+
+        document.getElementById('btn-clear-upload')?.addEventListener('click', () => {
+          state.uploadedScreenshotUrl = null; state.uploadedColors = null; renderScannerPanel();
+        });
+
+        const colors = state.uploadedColors || preset.palette;
+        document.getElementById('detected-palette').innerHTML = colors.map(c =>
+          `<span class="w-4 h-4 rounded-full border border-black/15 inline-block" style="background-color:${c};" title="${c}"></span>`
+        ).join('');
+
+        document.getElementById('scanner-savings-pill').textContent = savedAmount > 0
+          ? `已幫你攔截重複，省下 NT$${savedAmount.toLocaleString()}`
+          : '3 件皆為衣櫃新缺件';
+
+        document.getElementById('scanner-garment-breakdown').innerHTML = results.map(({ g, dup }) => {
+          if (dup) {
+            return `
+              <div class="rounded-xl p-3 border flex items-center gap-3" style="background-color: var(--wd-teal-soft); border-color: color-mix(in srgb, var(--wd-teal) 35%, transparent);">
+                ${renderGarmentVisual(g, 'w-12 h-12')}
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold">${g.label}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold text-white" style="background-color: var(--wd-teal);">✓ 已有相似款 (${dup.similarity}%)</span>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5">對應舊衣：<strong>${dup.item.name}</strong>（已穿 ${dup.item.wears} 次）— 誠實建議不用重複買！</p>
+                </div>
+              </div>`;
+          }
+          const nf = calculateNewOutfitsCount(g.category);
+          return `
+            <div class="rounded-xl p-3 border flex items-center gap-3" style="background-color: var(--wd-terracotta-soft); border-color: color-mix(in srgb, var(--wd-terracotta) 40%, transparent);">
+              ${renderGarmentVisual(g, 'w-12 h-12')}
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold">${g.label}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold text-white" style="background-color: var(--wd-terracotta);">缺件補齊目標</span>
+                </div>
+                <p class="text-xs mt-0.5">補這 1 件可與你現有衣櫃 <strong style="color: var(--wd-terracotta);">新配出 +${nf} 套舊衣穿搭</strong>！</p>
+              </div>
+            </div>`;
+        }).join('');
+
+        const recs = BRAND_PRODUCTS.filter(p => p.styleGroup === preset.styleGroup && p.qualityScore >= 0.75);
+        const nf = calculateNewOutfitsCount(missingPiece ? missingPiece.category : 'outerwear');
+        const recEl = document.getElementById('scanner-recommendations');
+        recEl.innerHTML = recs.map(prod => `
+          <div class="wd-card wd-card-hover rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center gap-3.5">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <div class="p-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] shrink-0">${renderGarmentVisual(prod, 'w-14 h-14')}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${prod.sponsored
+                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold" style="background-color: var(--wd-amber-soft); color: var(--wd-amber);">合作贊助</span>`
+                    : `<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">自然推薦</span>`}
+                  <span class="text-[11px] text-[var(--muted-foreground)]">${prod.brand}</span>
+                  <span class="text-[11px] font-semibold tabular-nums" style="color: var(--wd-teal);">品質分 ${prod.qualityScore.toFixed(2)}</span>
+                </div>
+                <div class="text-sm font-bold mt-0.5 truncate">${prod.name}</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${prod.weatherFit} · 可新配 <strong>+${nf} 套</strong></div>
+              </div>
+            </div>
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 border-t sm:border-t-0 border-[var(--border)] pt-2.5 sm:pt-0">
+              <div class="text-sm font-bold tabular-nums">NT$${prod.price.toLocaleString()}</div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="btn-tryon-from-rec px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white hover:opacity-90" data-prod="${prod.id}" style="background-color: ${prod.sponsored ? 'var(--wd-teal)' : 'var(--wd-navy)'};">
+                  ${prod.sponsored ? '✨ 品牌贊助免費試穿' : '2D 試穿 (扣配額)'}
+                </button>
+                <button type="button" class="btn-cpc-click px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] hover:border-[var(--wd-terracotta)]" data-prod="${prod.id}">官網 ↗</button>
+              </div>
+            </div>
+          </div>`).join('');
+
+        recEl.querySelectorAll('.btn-tryon-from-rec').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTryOnProductId = btn.dataset.prod;
+            state.tryOnRendered = false;
+            saveState();
+            renderTryOnPanel();
+            activateTab(document.getElementById('tab-tryon'));
+            runVirtualTryOn();
+          });
+        });
+
+        recEl.querySelectorAll('.btn-cpc-click').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const prod = BRAND_PRODUCTS.find(p => p.id === btn.dataset.prod);
+            if (!prod) return;
+            state.b2bClicks += 1;
+            const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+            state.utmEvents.unshift(`[${now}] UTM_CLICK | ${prod.brand} | ${prod.name} | ${prod.sponsored ? `CPC NT$${prod.cpc}` : '聯盟 CPA'}`);
+            saveState();
+            renderB2BPanel();
+            showToast(`已記錄可歸因 UTM 導購點擊（${prod.brand}），同步更新於「品牌合作專區」！`);
+          });
+        });
+      }
+
+      // Panel 3: Closet
+      function renderClosetPanel() {
+        const items = state.wardrobe;
+        const totalVal = items.reduce((s, i) => s + Number(i.price || 0), 0);
+        const totalWears = items.reduce((s, i) => s + Number(i.wears || 0), 0);
+        const avgCpw = totalWears ? Math.round(totalVal / totalWears) : 0;
+        const dust = items.filter(i => (i.wears || 0) <= 1);
+        const dustVal = dust.reduce((s, i) => s + Number(i.price || 0), 0);
+
+        document.getElementById('nav-closet-count').textContent = items.length;
+        document.getElementById('stat-total-items').textContent = `${items.length} 件`;
+        document.getElementById('stat-total-value').textContent = `NT$${totalVal.toLocaleString()}`;
+        document.getElementById('stat-avg-cpw').textContent = `NT$${avgCpw.toLocaleString()}`;
+        document.getElementById('stat-dust-items').textContent = `${dust.length} 件`;
+        document.getElementById('stat-dust-value').textContent = `閒置金額 NT$${dustVal.toLocaleString()}`;
+
+        document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+          const active = btn.dataset.cat === state.catFilter;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.style.backgroundColor = active ? 'var(--wd-navy)' : 'var(--background)';
+          btn.style.color = active ? '#FFFFFF' : 'var(--foreground)';
+          btn.style.borderColor = active ? 'var(--wd-navy)' : 'var(--border)';
+        });
+
+        const filtered = state.catFilter === 'all' ? items : items.filter(i => i.category === state.catFilter);
+        const grid = document.getElementById('closet-grid');
+        const catLabel = { outerwear: '外套', top: '上衣', bottom: '下著', accessory: '鞋包' };
+
+        grid.innerHTML = filtered.length ? filtered.map(item => {
+          const cpw = item.wears > 0 ? Math.round(item.price / item.wears) : item.price;
+          const isDust = item.wears <= 1;
+          return `
+            <article class="wd-card wd-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="p-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] shrink-0">${renderGarmentVisual(item, 'w-14 h-14')}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] text-[var(--muted-foreground)]">${catLabel[item.category] || '單品'} · ${item.colorName || '自訂'}</span>
+                    ${isDust ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold" style="background-color: var(--wd-terracotta-soft); color: var(--wd-terracotta);">吃灰警戒</span>` : ''}
+                  </div>
+                  <h3 class="text-sm font-bold mt-0.5 leading-snug">${item.name}</h3>
+                  <div class="flex flex-wrap gap-1 mt-1.5">
+                    ${item.waterproof ? `<span class="px-1.5 py-0.5 rounded text-[10px]" style="background-color: var(--wd-teal-soft); color: var(--wd-teal);">防潑水</span>` : ''}
+                    ${item.breathable ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">透氣</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs tabular-nums">
+                <div>
+                  <span class="text-[var(--muted-foreground)]">NT$${item.price.toLocaleString()}</span>
+                  <span class="mx-1 text-[var(--border)]">|</span>
+                  <strong style="color:${isDust ? 'var(--wd-terracotta)' : 'var(--wd-teal)'};">CPW $${cpw}</strong>
+                  <span class="text-[var(--muted-foreground)] ml-1">(${item.wears}次)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="btn-wear-plus px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--border)] hover:border-[var(--wd-teal)]" data-id="${item.id}">+1 穿著</button>
+                  <button type="button" class="btn-remove-item px-2 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-red-600" data-id="${item.id}" aria-label="移除 ${item.name}">✕</button>
+                </div>
+              </div>
+            </article>`;
+        }).join('') : `<div class="col-span-full wd-card rounded-2xl p-8 text-center text-xs text-[var(--muted-foreground)]">此分類尚無單品，點擊上方「90 秒台灣膠囊快建」快速補齊！</div>`;
+
+        grid.querySelectorAll('.btn-wear-plus').forEach(btn => btn.addEventListener('click', () => {
+          const it = state.wardrobe.find(i => i.id === btn.dataset.id);
+          if (!it) return;
+          it.wears += 1; saveState(); renderAll();
+          showToast(`已記錄「${it.name}」穿著 +1，CPW 降至 NT$${Math.round(it.price / it.wears)}！`);
+        }));
+        grid.querySelectorAll('.btn-remove-item').forEach(btn => btn.addEventListener('click', () => {
+          state.wardrobe = state.wardrobe.filter(i => i.id !== btn.dataset.id); saveState(); renderAll();
+          showToast('已移除單品，防重複比對與今日穿搭已同步更新。');
+        }));
+      }
+
+      function openCapsuleDialog() {
+        const container = document.getElementById('capsule-picker-grid');
+        const draw = () => {
+          const owned = new Set(state.wardrobe.map(i => i.id));
+          document.getElementById('capsule-selected-summary').textContent = `衣櫃目前共 ${state.wardrobe.length} 件單品`;
+          container.innerHTML = CAPSULE_CATALOG.map(item => {
+            const has = owned.has(item.id);
+            return `
+              <button type="button" class="capsule-toggle-btn p-3 rounded-xl border flex flex-col items-center text-center gap-1.5 transition-colors" data-id="${item.id}" aria-pressed="${has}" style="border-color:${has ? 'var(--wd-teal)' : 'var(--border)'}; background-color:${has ? 'var(--wd-teal-soft)' : 'var(--background)'};">
+                ${renderGarmentVisual(item, 'w-14 h-14')}
+                <div class="text-xs font-semibold leading-tight">${item.name}</div>
+                <div class="text-[11px] font-medium" style="color:${has ? 'var(--wd-teal)' : 'var(--muted-foreground)'};">${has ? '✓ 已在衣櫃' : '＋ 點選加入'}</div>
+              </button>`;
+          }).join('');
+          container.querySelectorAll('.capsule-toggle-btn').forEach(b => b.addEventListener('click', () => {
+            const id = b.dataset.id;
+            if (state.wardrobe.some(i => i.id === id)) state.wardrobe = state.wardrobe.filter(i => i.id !== id);
+            else { const tpl = CAPSULE_CATALOG.find(i => i.id === id); if (tpl) state.wardrobe.push({ ...tpl }); }
+            saveState(); draw(); renderAll();
+          }));
+        };
+        draw();
+        document.getElementById('dialog-capsule').showModal();
+      }
+
+      // Panel 4: Photorealistic Virtual Try-On + Before/After Slider + AI Sizing
+      function computeSizing() {
+        const product = BRAND_PRODUCTS.find(p => p.id === state.activeTryOnProductId) || BRAND_PRODUCTS[0];
+        const h = Number(document.getElementById('input-height').value) || 164;
+        const w = Number(document.getElementById('input-weight').value) || 54;
+        const pref = document.getElementById('input-fit-pref').value;
+        const favS = Number(document.getElementById('input-shoulder').value) || 41;
+        const favC = Number(document.getElementById('input-chest').value) || 52;
+        const favL = Number(document.getElementById('input-length').value) || 98;
+        const ease = pref === 'slim' ? -1.5 : pref === 'oversized' ? 2.5 : 0.8;
+        const tS = favS + ease * 0.6 + (h - 164) * 0.08;
+        const tC = favC + ease * 1.1 + (w - 54) * 0.18;
+
+        const scored = product.sizeChart.map(row => {
+          const pen = Math.abs(row.shoulder - tS) * 4.2 + Math.abs(row.chest - tC) * 2.6 + Math.abs(row.length - favL) * 0.15;
+          const confidence = Math.max(48, Math.min(96, Math.round(96 - pen)));
+          return { ...row, confidence, dS: (row.shoulder - favS).toFixed(1), dC: (row.chest - favC).toFixed(1) };
+        });
+        const best = [...scored].sort((a, b) => b.confidence - a.confidence)[0];
+
+        document.getElementById('sizing-result').innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--wd-teal);">AI 多源平量推薦結果</div>
+              <div class="text-xl font-bold mt-0.5">推薦 ${best.size} 碼 · <span class="tabular-nums">${best.confidence}% 合身信心</span></div>
+            </div>
+            <div class="w-14 h-14 rounded-full border-4 flex items-center justify-center font-bold text-sm tabular-nums bg-[var(--card)]" style="border-color: var(--wd-teal); color: var(--wd-teal);">
+              ${best.size}·${best.confidence}%
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-[11px]">
+            <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">肩寬比對</div><div class="font-semibold mt-0.5">${Number(best.dS) >= 0 ? `微鬆 +${best.dS}cm` : `微合 ${best.dS}cm`}</div></div>
+            <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">胸圍餘裕</div><div class="font-semibold mt-0.5">${Number(best.dC) >= 0 ? `舒適 +${best.dC}cm` : `合身 ${best.dC}cm`}</div></div>
+            <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">比例評估</div><div class="font-semibold mt-0.5">${h < 160 && best.length > 100 ? '偏長蓋膝' : '黃金比例'}</div></div>
+          </div>
+          <p class="text-[11px] text-[var(--muted-foreground)]">※ 依據身高 ${h}cm／${w}kg、愛衣平量與 ${product.brand} 實測表交叉校準（參考值，非實測保證）。</p>`;
+
+        document.getElementById('brand-size-table').innerHTML = scored.map(row => `
+          <tr class="border-b border-[var(--border)] ${row.size === best.size ? 'font-bold' : ''}" style="${row.size === best.size ? 'background-color: var(--wd-teal-soft);' : ''}">
+            <td class="py-2 pr-2">${row.size} ${row.size === best.size ? '★' : ''}</td>
+            <td class="py-2 px-2">${row.shoulder}</td><td class="py-2 px-2">${row.chest}</td><td class="py-2 px-2">${row.length}</td>
+            <td class="py-2 pl-2" style="color:${row.size === best.size ? 'var(--wd-teal)' : 'var(--muted-foreground)'};">${row.confidence}%</td>
+          </tr>`).join('');
+      }
+
+      function renderTryOnPanel() {
+        const select = document.getElementById('tryon-product-select');
+        select.innerHTML = BRAND_PRODUCTS.map(p =>
+          `<option value="${p.id}">${p.sponsored ? '【品牌贊助免費】' : '【自然推薦 · 扣配額】'} ${p.name} — ${p.brand} (NT$${p.price.toLocaleString()})</option>`
+        ).join('');
+        select.value = state.activeTryOnProductId;
+
+        const product = BRAND_PRODUCTS.find(p => p.id === state.activeTryOnProductId) || BRAND_PRODUCTS[0];
+        document.getElementById('tryon-quota-display').textContent = `${state.freeTryOnLeft} / 2 次/月${state.paidCredits > 0 ? ` (+${state.paidCredits}點)` : ''}`;
+        document.getElementById('header-quota-count').textContent = `${state.freeTryOnLeft} / 2`;
+
+        const tag = document.getElementById('tryon-sponsor-tag');
+        if (product.sponsored) {
+          tag.textContent = '✓ 品牌贊助買單 · 不扣免費配額';
+          tag.style.backgroundColor = 'var(--wd-teal-soft)';
+          tag.style.color = 'var(--wd-teal)';
+        } else {
+          tag.textContent = '非合作款 · 消耗 1 次免費配額';
+          tag.style.backgroundColor = 'var(--wd-amber-soft)';
+          tag.style.color = 'var(--wd-amber)';
+        }
+
+        document.querySelectorAll('.stage-btn').forEach(btn => {
+          const active = btn.dataset.stage === state.tryOnStage;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.style.backgroundColor = active ? 'var(--wd-navy)' : 'transparent';
+          btn.style.color = active ? '#FFFFFF' : 'var(--foreground)';
+        });
+
+        document.getElementById('semi3d-controls').classList.toggle('hidden', state.tryOnStage !== 'semi3d');
+        document.getElementById('angle-slider').value = state.tryOnAngle;
+        document.getElementById('angle-readout').textContent = state.tryOnAngle === 0 ? '0° 正面' : `${state.tryOnAngle > 0 ? '+' : ''}${state.tryOnAngle}° 側視角度`;
+
+        document.getElementById('tryon-router-badge').textContent = state.tryOnStage === 'semi3d'
+          ? '⚡ Phase 2 Multi-view · 預估 NT$15/次'
+          : (product.sponsored ? '⚡ API Router: Fitroom · 3.1s (品牌贊助)' : '⚡ API Router: FASHN v1.6 · 3.4s');
+
+        const stage = document.getElementById('tryon-stage-visual');
+        const compareWrap = document.getElementById('tryon-compare-wrap');
+        const transformStyle = state.tryOnStage === 'semi3d' ? `transform: perspective(900px) rotateY(${state.tryOnAngle}deg); transition: transform 220ms ease;` : '';
+
+        if (state.bodyPhotoUrl) {
+          compareWrap.classList.add('hidden');
+          stage.innerHTML = `
+            <div class="relative w-full h-full" style="${transformStyle}">
+              <img src="${state.bodyPhotoUrl}" alt="使用者全身照試穿" class="w-full h-full object-cover">
+              ${state.tryOnRendered ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none">${renderGarmentVisual(product, 'w-44 h-44 opacity-85 drop-shadow-lg')}</div>` : ''}
+              <div class="absolute bottom-2 inset-x-2 px-2 py-1 rounded bg-black/70 text-[10px] text-white text-center">原全身照 24 小時內自動銷毀</div>
+            </div>`;
+        } else {
+          const afterImg = IMG_ASSETS[product.tryOnImageKey] || IMG_ASSETS.tryon_trench;
+          const pct = state.tryOnRendered ? state.comparePct : 0;
+          compareWrap.classList.toggle('hidden', !state.tryOnRendered);
+          document.getElementById('compare-slider').value = pct;
+          document.getElementById('compare-readout').textContent = pct === 100 ? '100% AI 實穿效果' : (pct === 0 ? '原衣櫃穿搭' : `對比 ${pct}%`);
+
+          stage.innerHTML = `
+            <div class="relative w-full h-full" style="${transformStyle}">
+              <img src="${IMG_ASSETS.tryon_base}" alt="試穿前原穿搭" class="absolute inset-0 w-full h-full object-cover object-top">
+              <img src="${afterImg}" alt="試穿 ${product.name} 效果" class="absolute inset-0 w-full h-full object-cover object-top" style="clip-path: inset(0 ${100 - pct}% 0 0);">
+              ${state.tryOnRendered && pct > 0 && pct < 100 ? `<div class="absolute inset-y-0 w-0.5 bg-white shadow" style="left:${pct}%;"></div>` : ''}
+              <div class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/65 text-[10px] text-white font-medium">原衣櫃：白襯衫＋深藍寬褲</div>
+              ${state.tryOnRendered ? `<div class="absolute bottom-2 right-2 px-2 py-0.5 rounded text-[10px] text-white font-semibold" style="background-color: var(--wd-terracotta);">實穿：${product.name.slice(0, 8)}</div>` : ''}
+            </div>`;
+        }
+        computeSizing();
+      }
+
+      function runVirtualTryOn() {
+        const product = BRAND_PRODUCTS.find(p => p.id === state.activeTryOnProductId) || BRAND_PRODUCTS[0];
+        if (!product.sponsored) {
+          if (state.freeTryOnLeft > 0) state.freeTryOnLeft -= 1;
+          else if (state.paidCredits > 0) state.paidCredits -= 1;
+          else { showToast('本月非合作商品免費 2 次試穿配額已用完！可改試穿「品牌贊助免費款」或單次加購點數。'); return; }
+        } else {
+          state.b2bSponsoredTryOns += 1;
+          const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+          state.utmEvents.unshift(`[${now}] SPONSORED_TRYON | ${product.brand} | ${product.name} | 品牌贊助 NT$${product.tryOnFee}`);
+        }
+        state.tryOnRendered = true;
+        state.comparePct = 100;
+        saveState();
+        renderTryOnPanel();
+        renderB2BPanel();
+        showToast(product.sponsored ? `✨ 已由 ${product.brand} 贊助完成實穿！（不扣配額）` : `✨ 2D 實穿完成！本月剩餘免費配額 ${state.freeTryOnLeft} 次。`);
+      }
+
+      // Panel 5: B2B
+      function renderB2BPanel() {
+        document.getElementById('b2b-clicks').textContent = `${state.b2bClicks} 次`;
+        document.getElementById('b2b-cpc-rev').textContent = `估算廣告收益 NT$${(state.b2bClicks * 12).toLocaleString()}`;
+        document.getElementById('b2b-tryons').textContent = `${state.b2bSponsoredTryOns} 次`;
+        document.getElementById('b2b-tryon-rev').textContent = `估算贊助淨利 NT$${Math.round(state.b2bSponsoredTryOns * 6.7).toLocaleString()}`;
+        document.getElementById('b2b-utm-log').innerHTML = state.utmEvents.length
+          ? state.utmEvents.slice(0, 8).map(e => `<div class="py-0.5 border-b border-[var(--border)]/50">${e}</div>`).join('')
+          : '<div>尚無即時點擊或贊助試穿事件，請先體驗「截圖照妖鏡」或「AI 虛擬試穿」。</div>';
+
+        const rel = Number(document.getElementById('sim-relevance').value);
+        const cpc = Number(document.getElementById('sim-cpc').value);
+        document.getElementById('sim-relevance-val').textContent = rel.toFixed(2);
+        document.getElementById('sim-cpc-val').textContent = `NT$${cpc}`;
+        const gate = document.getElementById('sim-gate-output');
+        if (rel >= 0.75) {
+          gate.style.backgroundColor = 'var(--wd-teal-soft)';
+          gate.style.borderColor = 'color-mix(in srgb, var(--wd-teal) 40%, transparent)';
+          gate.innerHTML = `<strong style="color: var(--wd-teal);">✓ 通過品質分數門檻（≥ 0.75）</strong><div class="text-[var(--muted-foreground)] mt-1">允許競價該組唯一 1 席「合作贊助」位，綜合排序分 <strong class="tabular-nums">${(rel * cpc).toFixed(2)}</strong>。</div>`;
+        } else {
+          gate.style.backgroundColor = 'var(--wd-terracotta-soft)';
+          gate.style.borderColor = 'color-mix(in srgb, var(--wd-terracotta) 40%, transparent)';
+          gate.innerHTML = `<strong style="color: var(--wd-terracotta);">✕ 系統拒登（相關度 ${rel.toFixed(2)} &lt; 0.75）</strong><div class="text-[var(--muted-foreground)] mt-1">即使出價 NT$${cpc}/點擊也無法曝光，確保 C 端不遭業配洗版。</div>`;
+        }
+
+        const orders = Math.max(100, Number(document.getElementById('roi-orders').value) || 1000);
+        const aov = Math.max(300, Number(document.getElementById('roi-aov').value) || 1280);
+        const baseRet = Math.round(orders * 0.234);
+        const savedRet = Math.round(baseRet * 0.12);
+        const benefit = Math.round(savedRet * aov * 0.60);
+        const fee = orders >= 3000 ? 9900 : 5900;
+        document.getElementById('roi-output').innerHTML = `
+          <div class="flex justify-between"><span>估算原月退貨件數（23.4%）：</span><strong class="tabular-nums">${baseRet} 件</strong></div>
+          <div class="flex justify-between"><span>導入 AI 尺碼校準預估減少退貨：</span><strong class="tabular-nums" style="color: var(--wd-teal);">−${savedRet} 件 / 月</strong></div>
+          <div class="flex justify-between"><span>省下逆物流＋保住毛利：</span><strong class="tabular-nums">NT$${benefit.toLocaleString()} / 月</strong></div>
+          <div class="pt-1.5 border-t border-[var(--border)] flex justify-between font-bold"><span>對比 SaaS 月費 (NT$${fee.toLocaleString()})：</span><span class="tabular-nums" style="color: var(--wd-teal);">ROI ${(benefit / fee).toFixed(1)}×</span></div>`;
+      }
+
+      // Shareable 9:16 PNG Story Card
+      function drawStoryCard(mode) {
+        const canvas = document.getElementById('share-card-canvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        ctx.fillStyle = '#FAF6EF'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#1E2D40'; ctx.fillRect(0, 0, W, 136);
+        ctx.fillStyle = '#D9BFA0'; ctx.font = '600 18px sans-serif'; ctx.fillText('WARDROBE DIARY v2 · 衣櫥日記', 40, 56);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(mode === 'mirror' ? '「別買重複！」截圖照妖鏡' : '「我衣櫃值多少？」健檢卡', 40, 106);
+
+        if (mode === 'mirror') {
+          const preset = STREET_PRESETS[state.activePreset];
+          let saved = 0, y = 195;
+          ctx.fillStyle = '#6B7280'; ctx.font = '600 20px sans-serif'; ctx.fillText(`比對目標：${preset.title}`, 40, y); y += 38;
+          preset.garments.forEach(g => {
+            const dup = findOwnedDuplicate(g);
+            if (dup) saved += dup.item.price;
+            ctx.fillStyle = dup ? '#E6F4F1' : '#FCECE5'; ctx.fillRect(40, y, W - 80, 118);
+            ctx.strokeStyle = dup ? '#1C7C6B' : '#C55A2D'; ctx.lineWidth = 3; ctx.strokeRect(40, y, W - 80, 118);
+            ctx.fillStyle = dup ? '#1C7C6B' : '#C55A2D'; ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(dup ? `✓ 衣櫃已有相似款 (${dup.similarity}%)` : '★ 真正缺件！值得補齊', 64, y + 40);
+            ctx.fillStyle = '#1E2D40'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(g.label, 64, y + 76);
+            ctx.fillStyle = '#4B5563'; ctx.font = '18px sans-serif';
+            ctx.fillText(dup ? `已有「${dup.item.name}」，省下 NT$${dup.item.price.toLocaleString()}` : `補這 1 件可新配 +${calculateNewOutfitsCount(g.category)} 套舊衣！`, 64, y + 104);
+            y += 140;
+          });
+          ctx.fillStyle = '#1E2D40'; ctx.fillRect(40, 645, W - 80, 108);
+          ctx.fillStyle = '#D9BFA0'; ctx.font = '600 20px sans-serif'; ctx.fillText('本次衣櫃濾網幫你誠實省下', 68, 686);
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 42px sans-serif'; ctx.fillText(`NT$ ${saved.toLocaleString()}`, 68, 736);
+        } else {
+          const items = state.wardrobe;
+          const totalVal = items.reduce((s, i) => s + i.price, 0);
+          const totalWears = items.reduce((s, i) => s + i.wears, 0);
+          const avgCpw = totalWears ? Math.round(totalVal / totalWears) : 0;
+          const dust = items.filter(i => i.wears <= 1);
+          const dustVal = dust.reduce((s, i) => s + i.price, 0);
+          const box = (x, y, w, h, lbl, val, acc) => {
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = '#E5DFD6'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+            ctx.fillStyle = acc; ctx.fillRect(x, y, w, 6);
+            ctx.fillStyle = '#6B7280'; ctx.font = '600 18px sans-serif'; ctx.fillText(lbl, x + 20, y + 42);
+            ctx.fillStyle = '#1E2D40'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(val, x + 20, y + 92);
+          };
+          box(40, 178, 220, 122, '衣櫃總估值', `NT$${totalVal.toLocaleString()}`, '#1E2D40');
+          box(280, 178, 220, 122, '平均 CPW', `NT$${avgCpw}`, '#1C7C6B');
+          box(40, 322, 460, 122, `吃灰警戒（穿 ≤ 1 次共 ${dust.length} 件）`, `閒置資金 NT$${dustVal.toLocaleString()}`, '#C55A2D');
+          ctx.fillStyle = '#1E2D40'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('亟待拯救的吃灰清單：', 40, 492);
+          (dust.length ? dust.slice(0, 3) : [{ name: '太棒了！你的衣櫃零吃灰單品', price: 0 }]).forEach((it, idx) => {
+            const ry = 514 + idx * 70;
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(40, ry, W - 80, 56);
+            ctx.strokeStyle = '#E5DFD6'; ctx.strokeRect(40, ry, W - 80, 56);
+            ctx.fillStyle = '#1E2D40'; ctx.font = '600 20px sans-serif'; ctx.fillText(`• ${it.name}`, 58, ry + 36);
+            if (it.price > 0) { ctx.fillStyle = '#C55A2D'; ctx.font = 'bold 18px sans-serif'; ctx.fillText(`NT$${it.price.toLocaleString()}`, 388, ry + 36); }
+          });
+        }
+        ctx.fillStyle = '#6B7280'; ctx.font = '16px sans-serif'; ctx.fillText('C 端永久免費 · 衣櫥日記 v2 懂你衣櫃的缺件濾網', 40, 804);
+        document.getElementById('dialog-share-title').textContent = mode === 'mirror' ? '「別買重複！」限動診斷卡 (9:16)' : '「我衣櫃值多少？」閒置浪費圖卡 (9:16)';
+        document.getElementById('dialog-share-card').showModal();
+      }
+
+      function renderAll() {
+        renderHomePanel();
+        renderScannerPanel();
+        renderClosetPanel();
+        renderTryOnPanel();
+        renderB2BPanel();
+      }
+
+      // Wire All Interactive Controls
+      document.getElementById('btn-brand-home').addEventListener('click', () => activateTab(document.getElementById('tab-home')));
+      document.getElementById('hero-go-scanner').addEventListener('click', () => activateTab(document.getElementById('tab-scanner')));
+      document.getElementById('hero-lookbook-trigger').addEventListener('click', () => activateTab(document.getElementById('tab-scanner')));
+      document.getElementById('hero-go-tryon').addEventListener('click', () => activateTab(document.getElementById('tab-tryon')));
+      document.getElementById('hero-go-capsule').addEventListener('click', openCapsuleDialog);
+
+      document.getElementById('select-city').addEventListener('change', (e) => { state.city = e.target.value; saveState(); renderHomePanel(); });
+      document.getElementById('select-weather').addEventListener('change', (e) => { state.weather = e.target.value; saveState(); renderHomePanel(); });
+      document.querySelectorAll('.commute-btn').forEach(btn => btn.addEventListener('click', () => { state.commuteRule = btn.dataset.rule; saveState(); renderHomePanel(); }));
+      document.getElementById('btn-shuffle-outfit').addEventListener('click', () => { state.outfitSeed += 1; renderHomePanel(); showToast('已從你的數位衣櫃重新配搭組合！'); });
+      document.getElementById('btn-checkin-outfit').addEventListener('click', () => {
+        Object.values(pickTodayOutfit()).forEach(it => { if (it) it.wears += 1; });
+        state.streak += 1; saveState(); renderAll();
+        showToast(`打卡成功！連續第 ${state.streak} 天，今日所有單品已計入 CPW！`);
+      });
+      document.getElementById('btn-line-reply').addEventListener('click', () => {
+        document.getElementById('line-reply-card').classList.remove('hidden');
+        showToast('已透過 LINE 免費 Reply 機制送出 07:30 穿搭卡（推播成本 NT$0）');
+      });
+      document.getElementById('btn-line-jump-scanner').addEventListener('click', () => activateTab(document.getElementById('tab-scanner')));
+
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.activePreset = btn.dataset.preset; state.uploadedScreenshotUrl = null; state.uploadedColors = null; saveState(); renderScannerPanel();
+      }));
+      document.getElementById('screenshot-upload').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          state.uploadedScreenshotUrl = ev.target.result;
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const c = document.createElement('canvas'); c.width = 30; c.height = 40;
+              const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 30, 40);
+              const px = (x, y) => '#' + [...ctx.getImageData(x, y, 1, 1).data.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('');
+              state.uploadedColors = [px(10, 14), px(15, 16), px(15, 28)];
+            } catch { state.uploadedColors = null; }
+            renderScannerPanel();
+            showToast('已完成本機私有截圖色系比對，原圖絕不公開上傳！');
+          };
+          img.src = ev.target.result;
+        };
+        r.readAsDataURL(f);
+      });
+      document.getElementById('btn-generate-mirror-card').addEventListener('click', () => drawStoryCard('mirror'));
+
+      document.querySelectorAll('.cat-filter-btn').forEach(btn => btn.addEventListener('click', () => { state.catFilter = btn.dataset.cat; renderClosetPanel(); }));
+      document.getElementById('btn-open-capsule-wizard').addEventListener('click', openCapsuleDialog);
+      document.getElementById('btn-open-add-item').addEventListener('click', () => document.getElementById('dialog-add-item').showModal());
+      document.getElementById('btn-cancel-add').addEventListener('click', () => document.getElementById('dialog-add-item').close());
+      document.getElementById('form-add-item').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!e.target.checkValidity()) { e.target.querySelector(':invalid')?.focus(); return; }
+        const finalize = (photoUrl = null) => {
+          const item = {
+            id: 'u_' + Date.now(),
+            name: document.getElementById('add-name').value.trim(),
+            category: document.getElementById('add-category').value,
+            silhouette: document.getElementById('add-silhouette').value,
+            color: document.getElementById('add-color').value,
+            colorName: '自訂色',
+            price: Number(document.getElementById('add-price').value) || 0,
+            wears: Number(document.getElementById('add-wears').value) || 0,
+            waterproof: document.getElementById('add-waterproof').checked,
+            breathable: document.getElementById('add-breathable').checked,
+            photoUrl
+          };
+          state.wardrobe.unshift(item); saveState(); e.target.reset();
+          document.getElementById('dialog-add-item').close(); renderAll();
+          showToast(`已將「${item.name}」加入數位衣櫃！`);
+        };
+        const pf = document.getElementById('add-photo').files?.[0];
+        if (pf) { const r = new FileReader(); r.onload = ev => finalize(ev.target.result); r.readAsDataURL(pf); }
+        else finalize();
+      });
+      document.getElementById('btn-generate-waste-card').addEventListener('click', () => drawStoryCard('waste'));
+
+      document.getElementById('tryon-product-select').addEventListener('change', (e) => {
+        state.activeTryOnProductId = e.target.value; state.tryOnRendered = true; state.comparePct = 100; saveState(); renderTryOnPanel();
+      });
+      document.querySelectorAll('.stage-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.tryOnStage = btn.dataset.stage; if (state.tryOnStage === '2d') state.tryOnAngle = 0; renderTryOnPanel();
+      }));
+      document.getElementById('compare-slider').addEventListener('input', (e) => { state.comparePct = Number(e.target.value); renderTryOnPanel(); });
+      document.getElementById('angle-slider').addEventListener('input', (e) => { state.tryOnAngle = Number(e.target.value); renderTryOnPanel(); });
+      document.getElementById('body-photo-upload').addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => { state.bodyPhotoUrl = ev.target.result; renderTryOnPanel(); showToast('全身照已於本機載入（合規承諾：24 小時內自動銷毀）。'); };
+        r.readAsDataURL(f);
+      });
+      document.getElementById('btn-run-tryon').addEventListener('click', runVirtualTryOn);
+      document.getElementById('btn-topup-credits').addEventListener('click', () => {
+        state.paidCredits += 50; saveState(); renderTryOnPanel();
+        showToast('模擬加購成功：已入帳 50 點試穿點數（單次加購，絕不自動續扣）。');
+      });
+      document.getElementById('btn-autofill-fav').addEventListener('click', () => {
+        document.getElementById('input-height').value = 164;
+        document.getElementById('input-weight').value = 54;
+        document.getElementById('input-shoulder').value = 41.5;
+        document.getElementById('input-chest').value = 53;
+        document.getElementById('input-length').value = 99;
+        computeSizing();
+        showToast('已帶入最常穿愛衣「高支棉純白寬鬆襯衫」平量數據！');
+      });
+      document.getElementById('sizing-form').addEventListener('submit', (e) => {
+        e.preventDefault(); if (!e.target.checkValidity()) { e.target.querySelector(':invalid')?.focus(); return; }
+        computeSizing(); showToast('已更新 AI 尺碼合身信心區間！');
+      });
+      ['input-height', 'input-weight', 'input-fit-pref', 'input-shoulder', 'input-chest', 'input-length'].forEach(id =>
+        document.getElementById(id).addEventListener('change', computeSizing)
+      );
+
+      ['sim-relevance', 'sim-cpc', 'roi-orders', 'roi-aov'].forEach(id => document.getElementById(id).addEventListener('input', renderB2BPanel));
+      document.getElementById('btn-reset-demo').addEventListener('click', () => { state = createDefaultState(); saveState(); renderAll(); showToast('已重設示範數據！'); });
+      document.getElementById('btn-open-compliance').addEventListener('click', () => document.getElementById('dialog-compliance').showModal());
+      document.getElementById('btn-header-quota').addEventListener('click', () => activateTab(document.getElementById('tab-tryon')));
+      document.getElementById('btn-download-story').addEventListener('click', () => {
+        const a = document.createElement('a'); a.download = 'wardrobe-diary-story.png';
+        a.href = document.getElementById('share-card-canvas').toDataURL('image/png'); a.click();
+        showToast('已下載 9:16 限動圖卡 PNG！');
+      });
+      document.getElementById('btn-open-travel').addEventListener('click', () => {
+        document.getElementById('dialog-phase2-title').textContent = '🧳 Phase 2 預覽 · 旅行打包與送洗提醒';
+        document.getElementById('dialog-phase2-body').innerHTML = `
+          <p class="text-[var(--muted-foreground)]">自動挑選高相容膠囊行李（5 天可混搭 12 套造型）：</p>
+          <ul class="space-y-1.5">${state.wardrobe.slice(0, 5).map(i => `<li class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] flex justify-between"><span>☑ ${i.name}</span><span class="text-[var(--muted-foreground)]">${i.waterproof ? '防潑水必帶' : '百搭核心'}</span></li>`).join('')}</ul>`;
+        document.getElementById('dialog-phase2').showModal();
+      });
+      document.getElementById('btn-open-friend-share').addEventListener('click', () => {
+        const link = 'https://wardrobe-diary.tw/borrow/tw-' + Math.random().toString(36).slice(2, 8);
+        document.getElementById('dialog-phase2-title').textContent = '🤝 Phase 2 預覽 · 好友衣櫃互借連結';
+        document.getElementById('dialog-phase2-body').innerHTML = `<p class="text-[var(--muted-foreground)]">24 小時限時唯讀連結（僅分享去背單品，不含全身照與截圖）：</p><div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-mono text-[11px] break-all">${link}</div>`;
+        document.getElementById('dialog-phase2').showModal();
+      });
+
+      initDialogs();
+      initAccessibleValidation();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
