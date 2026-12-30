@@ -33,10 +33,14 @@ window.WDEngine = (() => {
     return d < 75 || d > 125; // analogous or clean contrast, avoid muddy clash
   }
 
-  function renderGarmentVisual(item, sizeClass = 'w-14 h-14') {
+  function renderGarmentVisual(item, sizeClass = 'w-14 h-14', opts = {}) {
     if (!item) return `<div class="${sizeClass} rounded-xl bg-[#f0ebe2] flex items-center justify-center text-[11px] text-[#667369]">無</div>`;
     if (item.photoUrl) {
-      return `<img src="${item.photoUrl}" alt="${item.name}" class="${sizeClass} rounded-xl object-cover shrink-0 border border-[#e3ddd2]">`;
+      const fit = opts.cover ? 'object-cover' : 'object-contain';
+      const frame = opts.editorial
+        ? 'w-full h-full object-contain transition-transform duration-300 group-hover:scale-105'
+        : `${sizeClass} rounded-xl ${fit} bg-[#f7f4ee] shrink-0 border border-[#e3ddd2]`;
+      return `<img src="${item.photoUrl}" alt="${item.name || item.label || '衣物單品'}" loading="lazy" class="${frame}">`;
     }
     const c = item.color || '#C8B294', d = shadeHex(c, -26), l = shadeHex(c, 16), st = 'rgba(31,43,35,0.28)';
     let p = '';

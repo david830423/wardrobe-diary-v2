@@ -70,60 +70,166 @@
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 lg:pb-12">
 
-    <!-- ==================== VIEW 1: HOME DASHBOARD ==================== -->
-    <section id="view-home" role="tabpanel" aria-labelledby="dtab-home" class="space-y-6">
-      <div class="wd-card overflow-hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-12">
-          <div class="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-between gap-5">
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-widest uppercase text-[#44634c]">
-                <span id="home-active-location-badge">🇹🇼 台灣・台北家</span>
-                <span>·</span>
-                <span id="home-today-date-label" class="tabular-nums"></span>
-              </div>
-              <h1 class="font-editorial text-2xl sm:text-4xl font-bold leading-tight text-[#1f2b23]">
-                今天想穿什麼？<br>
-                <span class="font-sans text-lg sm:text-2xl font-semibold text-[#44634c]">只推薦你這個家裡「此刻可穿」的真實衣服</span>
+    <!-- ==================== VIEW 1: EDITORIAL BRAND LANDING & LIVE HOME DASHBOARD ==================== -->
+    <section id="view-home" role="tabpanel" aria-labelledby="dtab-home" class="space-y-8">
+      <!-- Image-7 Inspired Luxury Editorial Hero + Live Interactive Phone Preview -->
+      <div class="editorial-hero">
+        <img src="./assets/hero_editorial_woman.jpg" alt="Wardrobe Diary 晨間陽光衣櫥穿搭示範" class="editorial-hero-bg">
+        <div class="editorial-hero-scrim" aria-hidden="true"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 p-6 sm:p-8 lg:p-10 items-center">
+          <!-- Left: Editorial Brand Typography + Live Controls -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-[#fffdf9]/85 backdrop-blur-sm border border-[#dfd9cd] text-[11px] font-bold tracking-wider text-[#263d30]">
+              <span id="home-active-location-badge">🇹🇼 台灣・台北家</span>
+              <span class="text-[#a0a89f]">|</span>
+              <span id="home-today-date-label" class="tabular-nums text-[#44634c]"></span>
+            </div>
+
+            <div class="space-y-2.5">
+              <h1 class="font-editorial text-4xl sm:text-5xl font-bold leading-[1.12] text-[#1f2b23]">
+                Wardrobe Diary
               </h1>
-              <p class="text-xs sm:text-sm text-[#667369] leading-relaxed max-w-lg">
-                切換台灣家或美國家，系統自動連動當地即時天氣並篩選該住處的衣櫃單品；不常穿的衣服還能一鍵上架二手商店變現回血。
+              <p class="text-lg sm:text-2xl font-bold text-[#263d30] leading-snug max-w-xl">
+                你的衣櫥，不只是衣櫥，<br class="hidden sm:inline">而是專屬的 AI 穿搭助理
               </p>
-
-              <!-- Live Weather Pill + Occasion Selector -->
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <div id="home-live-weather-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#e4ece1] text-[#263d30] text-xs font-semibold">
-                  <span>正在取得當地即時天氣…</span>
-                </div>
-                <label for="home-occasion" class="visually-hidden">今日場合</label>
-                <select id="home-occasion" class="wd-input !w-auto !py-1.5 text-xs font-semibold">
-                  <option value="commute">🚇 日常通勤</option>
-                  <option value="scooter">🛵 機車防風</option>
-                  <option value="business">💼 商務會議</option>
-                  <option value="weekend">☕ 週末約會</option>
-                </select>
-                <button type="button" id="btn-refresh-weather" class="px-2.5 py-1.5 rounded-full border border-[#d8d3c8] bg-[#fffdf9] text-[11px] font-semibold text-[#44634c] hover:bg-[#e4ece1]">↻ 更新天氣</button>
-              </div>
+              <p class="text-xs sm:text-sm text-[#4f5c52] leading-relaxed max-w-lg">
+                結合多地點分區衣櫃（台灣家／美國家）、當地即時天氣與衣櫥二手循環市集，讓你穿得更有風格、買得更聰明。
+              </p>
             </div>
 
+            <!-- Live Weather & Occasion Bar -->
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btn-home-wear-today" class="btn-primary px-5 py-2.5 text-xs sm:text-sm">✓ 今天就穿這套</button>
-              <button type="button" id="btn-home-go-scan" class="btn-secondary px-4 py-2.5 text-xs sm:text-sm">⌕ 拍圖搜缺件</button>
-              <button type="button" id="btn-home-go-resale" class="btn-secondary px-4 py-2.5 text-xs sm:text-sm">🛍️ 逛二手商店</button>
+              <div id="home-live-weather-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e4ece1]/95 text-[#263d30] text-xs font-semibold shadow-sm">
+                <span>正在取得當地即時天氣…</span>
+              </div>
+              <label for="home-occasion" class="visually-hidden">今日場合</label>
+              <select id="home-occasion" class="wd-input !w-auto !py-1.5 !bg-[#fffdf9]/95 text-xs font-semibold">
+                <option value="commute">🚇 日常通勤</option>
+                <option value="scooter">🛵 機車防風</option>
+                <option value="business">💼 商務會議</option>
+                <option value="weekend">☕ 週末約會</option>
+              </select>
+              <button type="button" id="btn-refresh-weather" class="px-2.5 py-1.5 rounded-full border border-[#d0d7cd] bg-[#fffdf9]/90 text-[11px] font-semibold text-[#263d30] hover:bg-[#e4ece1]">↻ 更新天氣</button>
+            </div>
+
+            <!-- Primary & Secondary Editorial CTAs -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button type="button" id="btn-home-wear-today" class="btn-primary px-6 py-3 text-xs sm:text-sm shadow-md">✓ 立即採用今日穿搭 →</button>
+              <button type="button" id="btn-home-go-fitting" class="btn-secondary !bg-[#fffdf9]/90 px-4 py-3 text-xs sm:text-sm">✨ 虛擬試衣間</button>
+              <button type="button" id="btn-home-go-scan" class="btn-secondary !bg-[#fffdf9]/90 px-4 py-3 text-xs sm:text-sm">⌕ 拍圖搜缺件</button>
+              <button type="button" id="btn-home-go-resale" class="btn-secondary !bg-[#fffdf9]/90 px-4 py-3 text-xs sm:text-sm">🛍️ 二手商店</button>
+            </div>
+
+            <!-- 3 Subtle Trust Highlights (Inspired by Image 7 Hero Footer) -->
+            <div class="grid grid-cols-3 gap-2 pt-2 max-w-md text-[11px] font-medium text-[#263d30]">
+              <div class="flex items-center gap-1.5 bg-[#fffdf9]/75 backdrop-blur-sm rounded-xl px-2.5 py-2 border border-[#e3ddd2]/80">
+                <span aria-hidden="true">🧥</span><span>多地點數位衣櫥</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-[#fffdf9]/75 backdrop-blur-sm rounded-xl px-2.5 py-2 border border-[#e3ddd2]/80">
+                <span aria-hidden="true">🌤️</span><span>即時微氣候穿搭</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-[#fffdf9]/75 backdrop-blur-sm rounded-xl px-2.5 py-2 border border-[#e3ddd2]/80">
+                <span aria-hidden="true">♻️</span><span>CPW 與二手回血</span>
+              </div>
             </div>
           </div>
 
-          <!-- Right: Today's AI Pick Card -->
-          <div class="lg:col-span-5 bg-[#f0ebe2]/70 border-t lg:border-t-0 lg:border-l border-[#e3ddd2] p-5 sm:p-6 flex flex-col justify-between gap-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#e4ece1] text-[#263d30]">今日 AI 首選</span>
-                <div id="home-weather-detail" class="text-[11px] text-[#667369] mt-1"></div>
+          <!-- Right: Realistic Live Interactive Smartphone Mockup (Inspired by Ref Image 7) -->
+          <div class="lg:col-span-5 flex justify-center lg:justify-end">
+            <div class="phone-mockup w-full max-w-[320px]">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold text-[#1f2b23]">今日穿搭推薦</span>
+                      <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#e4ece1] text-[#263d30] tracking-wider">AI PICK</span>
+                    </div>
+                    <div id="home-weather-detail" class="text-[10px] text-[#667369] mt-0.5"></div>
+                  </div>
+                  <button type="button" id="btn-home-shuffle" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#d6d1c6] bg-[#f7f4ee] text-[#263d30] hover:bg-[#e4ece1]">↻ 換一套</button>
+                </div>
+
+                <!-- Live Real Photographic 2x2 Garment Grid inside Phone -->
+                <div id="home-today-outfit" class="grid grid-cols-2 gap-2"></div>
+
+                <div id="home-today-reason" class="rounded-xl bg-[#f7f4ee] border border-[#e3ddd2] p-2.5 text-[11px] text-[#4f5c52] leading-relaxed"></div>
+
+                <button type="button" id="btn-phone-wear-today" class="btn-primary w-full py-2.5 text-xs">採用這套穿搭</button>
               </div>
-              <button type="button" id="btn-home-shuffle" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[#d0d7cd] bg-[#fffdf9] text-[#263d30] hover:bg-[#e4ece1]">↻ 換一套</button>
             </div>
-            <div id="home-today-outfit" class="grid grid-cols-2 gap-2.5"></div>
-            <div id="home-today-reason" class="rounded-xl bg-[#fffdf9] border border-[#e3ddd2] p-3 text-xs text-[#4f5c52] leading-relaxed"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Image-7 Core 4-Column Feature Showcase (Live Interactive Cards) -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">FOUR CORE EXPERIENCES</div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1f2b23] mt-0.5">四大核心功能，打造更聰明的時尚生活</h2>
+          </div>
+          <span class="text-xs text-[#667369]">點擊任一張卡片，立即進入對應互動功能</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1: AI Digital Closet -->
+          <button type="button" class="home-feature-jump wd-card wd-card-hover overflow-hidden text-left flex flex-col" data-target="closet">
+            <div class="feature-photo-stage">
+              <img src="./assets/closet_rack_beige.jpg" alt="AI 數位衣櫥整齊收納示範" loading="lazy">
+            </div>
+            <div class="p-4 space-y-1 flex-1">
+              <div class="text-sm font-bold text-[#1f2b23]">AI 數位衣櫥</div>
+              <p class="text-xs text-[#667369] leading-relaxed">多地點分區建檔（台灣／美國家），狀態與 CPW 一目了然。</p>
+            </div>
+          </button>
+
+          <!-- Card 2: Daily Outfit Recommendation -->
+          <button type="button" class="home-feature-jump wd-card wd-card-hover overflow-hidden text-left flex flex-col" data-target="stylist">
+            <div class="feature-photo-stage">
+              <img src="./assets/flatlay_outfit_card.jpg" alt="每日穿搭推薦平拍示意" loading="lazy">
+            </div>
+            <div class="p-4 space-y-1 flex-1">
+              <div class="text-sm font-bold text-[#1f2b23]">每日穿搭推薦</div>
+              <p class="text-xs text-[#667369] leading-relaxed">依當地即時天氣、場合與風格，嚴選此刻可穿的 3 套提案。</p>
+            </div>
+          </button>
+
+          <!-- Card 3: Live Mini Outfit Calendar Preview -->
+          <button type="button" class="home-feature-jump wd-card wd-card-hover overflow-hidden text-left flex flex-col" data-target="calendar">
+            <div class="feature-photo-stage p-3.5 flex flex-col justify-between bg-[#f7f4ee]">
+              <div class="flex items-center justify-between text-[10px] font-bold text-[#263d30]">
+                <span>OUTFIT CALENDAR</span>
+                <span id="home-mini-cal-month" class="tabular-nums text-[#44634c]"></span>
+              </div>
+              <div id="home-mini-cal-preview" class="grid grid-cols-7 gap-1 mt-1.5"></div>
+            </div>
+            <div class="p-4 space-y-1 flex-1">
+              <div class="text-sm font-bold text-[#1f2b23]">穿搭日曆</div>
+              <p class="text-xs text-[#667369] leading-relaxed">輕鬆追蹤每日實穿紀錄、預排造型與跨家旅行行李打包。</p>
+            </div>
+          </button>
+
+          <!-- Card 4: Live Radial Wardrobe Usage Analytics -->
+          <button type="button" class="home-feature-jump wd-card wd-card-hover overflow-hidden text-left flex flex-col" data-target="insights">
+            <div class="feature-photo-stage bg-[#f7f4ee] flex items-center justify-center gap-4 px-4">
+              <div id="home-usage-donut" class="usage-donut shrink-0">
+                <div class="usage-donut-inner">
+                  <span id="home-usage-pct" class="font-editorial text-lg font-bold text-[#263d30] tabular-nums">0%</span>
+                  <span class="text-[9px] text-[#667369]">使用率</span>
+                </div>
+              </div>
+              <div class="space-y-1 text-[11px] text-[#4f5c52]">
+                <div class="font-bold text-[#263d30]">即時衣櫥健檢</div>
+                <div id="home-usage-sub" class="tabular-nums">計算中…</div>
+              </div>
+            </div>
+            <div class="p-4 space-y-1 flex-1">
+              <div class="text-sm font-bold text-[#1f2b23]">穿搭分析</div>
+              <p class="text-xs text-[#667369] leading-relaxed">洞察最常穿、吃灰低使用率與二手回血，讓消費更理性。</p>
+            </div>
+          </button>
         </div>
       </div>
 
@@ -151,28 +257,56 @@
         </div>
       </div>
 
-      <!-- Recent Logs + Multi-Home Quick Overview -->
+      <!-- Boutique Editorial Spotlight + Multi-Home Closets + Recent Diary -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 wd-card p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-[11px] font-bold tracking-wider uppercase text-[#44634c]">RECENT OUTFIT DIARY</div>
-              <h2 class="text-base font-bold mt-0.5">最近穿搭紀錄與本週預排</h2>
+        <div class="lg:col-span-7 wd-card overflow-hidden flex flex-col">
+          <div class="relative h-44 sm:h-52 overflow-hidden">
+            <img src="./assets/boutique_closet.jpg" alt="精品步入式數位衣櫥概念" loading="lazy" class="w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#1f2b23]/80 via-[#1f2b23]/25 to-transparent"></div>
+            <div class="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3 text-[#fffdf9]">
+              <div>
+                <div class="text-[10px] font-bold tracking-widest uppercase text-[#dce5d9]">SMARTER SHOPPING DECISIONS</div>
+                <h2 class="font-editorial text-xl sm:text-2xl font-bold mt-0.5">更聰明的消費決策與穿搭日記</h2>
+              </div>
+              <button type="button" id="btn-home-go-calendar" class="px-3 py-1.5 rounded-full bg-[#fffdf9]/90 text-[#263d30] text-xs font-bold shrink-0 hover:bg-white">完整日曆 →</button>
             </div>
-            <button type="button" id="btn-home-go-calendar" class="text-xs font-semibold text-[#263d30] hover:underline">開啟完整日曆 →</button>
           </div>
-          <div id="home-recent-logs" class="space-y-2.5"></div>
+          <div class="p-5 space-y-3 flex-1">
+            <div class="text-xs font-bold text-[#44634c]">最近穿搭紀錄與本週預排</div>
+            <div id="home-recent-logs" class="space-y-2.5"></div>
+          </div>
         </div>
 
-        <div class="lg:col-span-5 wd-card p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-[11px] font-bold tracking-wider uppercase text-[#9a7448]">MY MULTI-HOME CLOSETS</div>
-              <h2 class="text-base font-bold mt-0.5">我的多個家衣櫃總覽</h2>
+        <div class="lg:col-span-5 wd-card p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-bold tracking-wider uppercase text-[#9a7448]">MY MULTI-HOME CLOSETS</div>
+                <h2 class="text-base font-bold mt-0.5">我的多個家衣櫃總覽</h2>
+              </div>
+              <button type="button" id="btn-home-manage-homes" class="text-xs font-semibold text-[#263d30] hover:underline">＋ 新增／管理家</button>
             </div>
-            <button type="button" id="btn-home-manage-homes" class="text-xs font-semibold text-[#263d30] hover:underline">＋ 新增／管理家</button>
+            <div id="home-homes-summary" class="space-y-2"></div>
           </div>
-          <div id="home-homes-summary" class="space-y-2"></div>
+
+          <!-- Why Wardrobe Diary -->
+          <div class="pt-3 border-t border-[#e3ddd2] space-y-2">
+            <div class="text-[11px] font-bold tracking-wider uppercase text-[#44634c]">WHY WARDROBE DIARY</div>
+            <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div class="p-2.5 rounded-xl bg-[#f7f4ee] border border-[#e3ddd2]">
+                <div class="font-bold text-[#263d30]">永久免費</div>
+                <div class="text-[10px] text-[#667369] mt-0.5">核心功能開放</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#f7f4ee] border border-[#e3ddd2]">
+                <div class="font-bold text-[#263d30]">隱私至上</div>
+                <div class="text-[10px] text-[#667369] mt-0.5">24h 銷毀承諾</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#f7f4ee] border border-[#e3ddd2]">
+                <div class="font-bold text-[#263d30]">循環回血</div>
+                <div class="text-[10px] text-[#667369] mt-0.5">一鍵上架二手</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -183,7 +317,7 @@
         <div>
           <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">MULTI-HOME DIGITAL CLOSET</div>
           <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">我的多地點數位衣櫥</h2>
-          <p class="text-xs text-[#667369] mt-1">依不同的家（台灣、美國或自訂住處）分區管理；不常穿的衣服可一鍵上架二手商店，或跨家移轉。</p>
+          <p class="text-xs text-[#667369] mt-1">依不同的家（台灣、美國或自訂住處）分區管理；全棚拍實品卡片，點擊可跨家移轉或一鍵上架二手商店。</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="btn-closet-manage-homes" class="btn-secondary px-3.5 py-2 text-xs">🏠 管理我的家</button>
@@ -192,7 +326,7 @@
         </div>
       </div>
 
-      <!-- Home Location Filter Bar (All Homes / Taiwan Home / US Home / Custom Homes) -->
+      <!-- Home Location Filter Bar -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="closet-home-pills" role="group" aria-label="依住處切換衣櫃"></div>
 
       <!-- Search, Status, Category & Sort -->
@@ -231,21 +365,22 @@
         </div>
       </div>
 
-      <div id="closet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="closet-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- ==================== VIEW 3: AI STYLIST + BUILDER + VISUAL SEARCH ==================== -->
+    <!-- ==================== VIEW 3: AI STYLIST + BUILDER + 3-PANEL FITTING ROOM + VISUAL SEARCH ==================== -->
     <section id="view-stylist" role="tabpanel" aria-labelledby="dtab-stylist" hidden class="space-y-5">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">AI PERSONAL STYLIST &amp; GAP ENGINE</div>
-          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">AI 穿搭助理與拍圖搜缺件</h2>
-          <p class="text-xs text-[#667369] mt-1">嚴格鎖定你目前所在家的「可穿」單品，支援單件精準替換與有效搭配數估算。</p>
+          <div class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">AI PERSONAL STYLIST &amp; VIRTUAL FITTING STUDIO</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-1">AI 穿搭助理 × 互動虛擬試衣間</h2>
+          <p class="text-xs text-[#667369] mt-1">嚴格鎖定目前住處「可穿」單品，支援單件替換、三欄互動虛擬試穿與拍圖防重複搜缺件。</p>
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="AI 穿搭功能切換">
           <button type="button" class="stylist-sub-btn sub-pill" data-sub="recommend" aria-pressed="true">✧ 3 套 AI 推薦</button>
-          <button type="button" class="stylist-sub-btn sub-pill" data-sub="builder" aria-pressed="false">◈ 穿搭組合器 &amp; 收藏</button>
-          <button type="button" class="stylist-sub-btn sub-pill" data-sub="shopping" aria-pressed="false">⌕ 拍圖搜缺件 &amp; 試穿</button>
+          <button type="button" class="stylist-sub-btn sub-pill" data-sub="builder" aria-pressed="false">◈ 穿搭組合器</button>
+          <button type="button" class="stylist-sub-btn sub-pill" data-sub="fitting" aria-pressed="false">✨ 虛擬試衣間</button>
+          <button type="button" class="stylist-sub-btn sub-pill" data-sub="shopping" aria-pressed="false">⌕ 拍圖搜缺件</button>
         </div>
       </div>
 
@@ -328,7 +463,122 @@
         </div>
       </div>
 
-      <!-- SUB C: VISUAL SEARCH + GAP ENGINE + 70/30 BRAND FEED + 2D TRY-ON -->
+      <!-- SUB C: 3-PANEL INTERACTIVE VIRTUAL FITTING ROOM (Ref Images 3, 4, 5, 10, 11) -->
+      <div id="sub-fitting" hidden class="space-y-5">
+        <div class="wd-card p-4 sm:p-6 space-y-5">
+          <!-- Studio Top Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e3ddd2]">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#e8edf1] text-[#465c70]">VIRTUAL FITTING STUDIO · 2D 示範</span>
+                <span id="tryon-quota-badge" class="px-2.5 py-0.5 rounded-full bg-[#f0ebe2] text-[#263d30] text-[10px] font-bold tabular-nums"></span>
+              </div>
+              <h3 class="font-editorial text-xl sm:text-2xl font-bold mt-1">三欄互動虛擬試衣間 × 愛衣平量尺碼引擎</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="tryon-user-upload" class="btn-secondary px-3.5 py-2 text-xs cursor-pointer">
+                📷 上傳我的全身照
+                <input id="tryon-user-upload" type="file" accept="image/*" class="visually-hidden">
+              </label>
+              <button type="button" id="btn-tryon-reset-model" class="hidden px-3 py-2 rounded-full border border-[#d8d3c8] text-xs font-semibold text-[#667369] hover:bg-[#f0ebe2]">↺ 切回模特</button>
+              <a href="./brand.html" class="text-[11px] font-semibold text-[#9a7448] underline ml-1">品牌歸因 ↗</a>
+            </div>
+          </div>
+
+          <!-- 3-Panel Studio Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- LEFT PANEL: CURRENT LOOK + FABRIC/COLOR SWATCHES + AI SIZING -->
+            <div class="lg:col-span-3 space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">CURRENT LOOK</span>
+                  <span id="fitting-look-source" class="text-[10px] font-semibold text-[#9a7448]">品牌授權試穿</span>
+                </div>
+                <div id="fitting-current-look" class="space-y-2"></div>
+              </div>
+
+              <!-- Fabric & Colorway Swatches (Ref Image 3) -->
+              <div class="p-3.5 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] space-y-2.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-[#263d30]">面料與色調預覽</span>
+                  <span id="fitting-swatch-label" class="text-[#667369] font-medium">原色典藏</span>
+                </div>
+                <div id="fitting-swatches" class="flex items-center gap-2.5"></div>
+                <div id="fitting-fabric-note" class="text-[11px] text-[#586258] leading-snug"></div>
+              </div>
+
+              <!-- AI Flat-Lay Sizing Card -->
+              <div class="p-3.5 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] space-y-2.5">
+                <div class="text-[11px] font-bold text-[#263d30]">📐 愛衣平量 AI 尺碼建議</div>
+                <form id="sizing-form" class="grid grid-cols-2 gap-2 text-xs" novalidate>
+                  <div><label for="sz-h" class="block text-[10px] text-[#667369] mb-0.5">身高 cm</label><input id="sz-h" type="number" min="140" max="200" value="164" required class="wd-input !py-1 !px-2 !bg-[#fffdf9] tabular-nums text-xs"></div>
+                  <div><label for="sz-w" class="block text-[10px] text-[#667369] mb-0.5">體重 kg</label><input id="sz-w" type="number" min="35" max="130" value="54" required class="wd-input !py-1 !px-2 !bg-[#fffdf9] tabular-nums text-xs"></div>
+                  <div><label for="sz-s" class="block text-[10px] text-[#667369] mb-0.5">愛衣肩寬</label><input id="sz-s" type="number" min="34" max="58" step="0.5" value="41" required class="wd-input !py-1 !px-2 !bg-[#fffdf9] tabular-nums text-xs"></div>
+                  <div><label for="sz-c" class="block text-[10px] text-[#667369] mb-0.5">愛衣胸寬</label><input id="sz-c" type="number" min="40" max="72" step="0.5" value="52" required class="wd-input !py-1 !px-2 !bg-[#fffdf9] tabular-nums text-xs"></div>
+                </form>
+                <div id="sizing-result" class="rounded-xl p-2.5 bg-[#e4ece1]/85 border border-[#c8d6c4] text-[11px] space-y-1"></div>
+              </div>
+            </div>
+
+            <!-- CENTER PANEL: FULL-BODY INTERACTIVE MODEL STAGE + 4-ANGLE SELECTOR (Ref Images 4 & 10) -->
+            <div class="lg:col-span-5 space-y-3">
+              <div class="relative rounded-3xl overflow-hidden border border-[#dfd9cd] bg-[#ebe5db] shadow-inner">
+                <div id="tryon-stage" class="relative aspect-[3/4] w-full overflow-hidden"></div>
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span id="fitting-stage-badge" class="px-2.5 py-1 rounded-full bg-[#1f2b23]/80 backdrop-blur-sm text-[#fffdf9] text-[10px] font-bold">0° 正面全身</span>
+                </div>
+                <div class="absolute bottom-3 left-3 right-3 rounded-2xl bg-[#fffdf9]/90 backdrop-blur-md border border-[#e3ddd2] px-3.5 py-2.5 space-y-1.5">
+                  <div class="flex justify-between text-[11px] text-[#4f5c52]">
+                    <label for="tryon-slider" class="font-semibold">滑動對比：原穿搭 ↔ 試穿效果</label>
+                    <span id="tryon-slider-val" class="tabular-nums font-bold text-[#263d30]">100%</span>
+                  </div>
+                  <input id="tryon-slider" type="range" min="0" max="100" value="100" class="w-full wd-range">
+                </div>
+              </div>
+
+              <!-- 4-Angle Turnaround Bar (Ref Image 4) -->
+              <div class="space-y-1.5">
+                <div id="fitting-angles" class="grid grid-cols-4 gap-1.5" role="group" aria-label="多角度檢視切換"></div>
+                <p id="fitting-angle-note" class="text-[11px] text-[#667369] text-center"></p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-fitting-save-look" class="btn-primary flex-1 py-2.5 text-xs">★ 收藏此搭配到組合器</button>
+                <button type="button" id="btn-fitting-action" class="btn-secondary px-4 py-2.5 text-xs">官網查看 ↗</button>
+              </div>
+              <p class="text-[10px] text-[#667369] text-center">※ 試穿為 2D 視覺預覽示意、多視角為 Phase 2 體驗預覽；正式版全身照 24h 自動銷毀，不作共用訓練。</p>
+            </div>
+
+            <!-- RIGHT PANEL: INTERACTIVE GARMENT CAROUSEL PICKER (Ref Images 5, 10, 11) -->
+            <div class="lg:col-span-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold tracking-widest uppercase text-[#44634c]">WARDROBE &amp; SHOP PICKER</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btn-fitting-prev" class="w-7 h-7 rounded-full border border-[#d6d1c6] bg-[#fffdf9] text-xs font-bold text-[#263d30] hover:bg-[#e4ece1]" aria-label="上一頁單品">‹</button>
+                  <span id="fitting-page-indicator" class="text-[11px] text-[#667369] tabular-nums px-1">1/1</span>
+                  <button type="button" id="btn-fitting-next" class="w-7 h-7 rounded-full border border-[#d6d1c6] bg-[#fffdf9] text-xs font-bold text-[#263d30] hover:bg-[#e4ece1]" aria-label="下一頁單品">›</button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="fitting-picker-tabs" role="group" aria-label="試穿單品來源篩選">
+                <button type="button" class="fitting-cat-btn sub-pill !py-1 !px-2.5 !text-[11px]" data-fcat="all" aria-pressed="true">全部精選</button>
+                <button type="button" class="fitting-cat-btn sub-pill !py-1 !px-2.5 !text-[11px]" data-fcat="brand" aria-pressed="false">授權品牌</button>
+                <button type="button" class="fitting-cat-btn sub-pill !py-1 !px-2.5 !text-[11px]" data-fcat="resale" aria-pressed="false">二手好物</button>
+                <button type="button" class="fitting-cat-btn sub-pill !py-1 !px-2.5 !text-[11px]" data-fcat="closet" aria-pressed="false">我的衣櫃</button>
+              </div>
+
+              <!-- 2-Column Studio Product Picker Tiles -->
+              <div id="fitting-picker-grid" class="grid grid-cols-2 gap-2.5"></div>
+
+              <div class="p-3 rounded-2xl bg-[#efe4d6]/55 border border-[#dfd0bc] text-[11px] text-[#586258] leading-relaxed">
+                <strong class="text-[#896742]">雙軌試穿配額：</strong>點擊標有「✨ 贊助免費」之授權品牌或你的衣櫥實品可無限試穿；非合作單品每月享 2 次免費體驗。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB D: VISUAL SEARCH + GAP ENGINE + 70/30 BRAND FEED -->
       <div id="sub-shopping" hidden class="space-y-6">
         <div class="wd-card p-4 sm:p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -374,43 +624,6 @@
                   <a href="./brand.html" class="text-[11px] font-semibold text-[#9a7448] underline">查看品牌端即時歸因 ↗</a>
                 </div>
                 <div id="shop-brand-feed" class="space-y-2.5"></div>
-              </div>
-
-              <!-- 2D Try-On & AI Sizing Demo -->
-              <div class="pt-4 border-t border-[#e3ddd2] space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e8edf1] text-[#465c70]">2D 試穿示範預覽 · 雙軌配額</span>
-                    <h4 class="text-sm font-bold mt-1">真實身形試穿對比 &amp; 愛衣平量尺碼建議</h4>
-                  </div>
-                  <div class="flex items-center gap-2 text-xs">
-                    <span id="tryon-quota-badge" class="px-2.5 py-1 rounded-full bg-[#f0ebe2] text-[#263d30] font-semibold tabular-nums"></span>
-                    <select id="tryon-select" class="wd-input !w-auto !py-1 text-xs"></select>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
-                  <div class="sm:col-span-5 space-y-2">
-                    <div id="tryon-stage" class="relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#e3ddd2] bg-[#ebe5db]"></div>
-                    <div class="space-y-1">
-                      <div class="flex justify-between text-[11px] text-[#667369]">
-                        <label for="tryon-slider">滑動對比：原穿搭 ↔ 試穿</label>
-                        <span id="tryon-slider-val" class="tabular-nums font-semibold text-[#263d30]">100%</span>
-                      </div>
-                      <input id="tryon-slider" type="range" min="0" max="100" value="100" class="w-full wd-range">
-                    </div>
-                  </div>
-                  <div class="sm:col-span-7 space-y-3">
-                    <form id="sizing-form" class="grid grid-cols-2 gap-2.5 text-xs" novalidate>
-                      <div><label for="sz-h" class="block text-[11px] text-[#667369] mb-0.5">身高 (cm)</label><input id="sz-h" type="number" min="140" max="200" value="164" required class="wd-input !py-1.5 tabular-nums text-xs"></div>
-                      <div><label for="sz-w" class="block text-[11px] text-[#667369] mb-0.5">體重 (kg)</label><input id="sz-w" type="number" min="35" max="130" value="54" required class="wd-input !py-1.5 tabular-nums text-xs"></div>
-                      <div><label for="sz-s" class="block text-[11px] text-[#667369] mb-0.5">最合身愛衣肩寬 (cm)</label><input id="sz-s" type="number" min="34" max="58" step="0.5" value="41" required class="wd-input !py-1.5 tabular-nums text-xs"></div>
-                      <div><label for="sz-c" class="block text-[11px] text-[#667369] mb-0.5">最合身愛衣胸寬 (cm)</label><input id="sz-c" type="number" min="40" max="72" step="0.5" value="52" required class="wd-input !py-1.5 tabular-nums text-xs"></div>
-                    </form>
-                    <div id="sizing-result" class="rounded-xl p-3.5 bg-[#e4ece1]/75 border border-[#c8d6c4] text-xs space-y-1.5"></div>
-                    <p class="text-[11px] text-[#667369]">※ 試穿為視覺示意、尺碼採愛衣平量交叉估算（非實測保證）；正式版全身照 24h 自動銷毀。</p>
-                  </div>
-                </div>
               </div>
             </div>
           </div>

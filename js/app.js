@@ -43,8 +43,26 @@
       tryOnProdId: 'bf_1',
       tryOnSlider: 100,
       freeTryOnLeft: 2,
+      fittingCat: 'all',
+      fittingPage: 0,
+      fittingAngle: 'front',
+      fittingSwatch: 'orig',
       priorityBoostIds: []
     };
+  }
+
+  function hydratePhotoUrls(st) {
+    if (Array.isArray(st.wardrobe)) {
+      st.wardrobe.forEach(it => {
+        if (!it.photoUrl && D.STUDIO_PHOTO_BY_ID[it.id]) it.photoUrl = D.STUDIO_PHOTO_BY_ID[it.id];
+      });
+    }
+    if (Array.isArray(st.secondhand)) {
+      st.secondhand.forEach(it => {
+        if (!it.photoUrl && D.STUDIO_PHOTO_BY_ID[it.id]) it.photoUrl = D.STUDIO_PHOTO_BY_ID[it.id];
+      });
+    }
+    return st;
   }
 
   function loadState() {
@@ -52,7 +70,7 @@
       const raw = localStorage.getItem(D.STORAGE_KEY);
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
-      return { ...createDefaultState(), ...parsed };
+      return hydratePhotoUrls({ ...createDefaultState(), ...parsed });
     } catch {
       return createDefaultState();
     }
@@ -89,7 +107,9 @@
       const raw = localStorage.getItem(D.BRAND_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.feed) && parsed.feed.length) return parsed.feed;
+        if (Array.isArray(parsed.feed) && parsed.feed.length) {
+          return parsed.feed.map(p => (!p.photoUrl && D.STUDIO_PHOTO_BY_ID[p.id]) ? { ...p, photoUrl: D.STUDIO_PHOTO_BY_ID[p.id] } : p);
+        }
       }
     } catch {}
     return D.DEFAULT_BRAND_FEED;
@@ -100,6 +120,7 @@
   let current3Outfits = [];
   let uploadedShopUrl = null;
   let uploadedShopColors = null;
+  let userModelPhotoUrl = null;
   let batchDrafts = [];
   let lastShareMode = 'waste';
 
@@ -305,23 +326,24 @@
     const reason = document.getElementById('home-today-reason');
 
     if (!primary) {
-      grid.innerHTML = `<div class="col-span-2 p-5 rounded-2xl bg-[#fffdf9] border border-dashed border-[#c9d2c7] text-center text-xs text-[#667369]">「${home.name}」目前可穿的上衣或下著不足，點選「＋ 新增衣物」或從其他家移轉衣服過來！</div>`;
+      grid.innerHTML = `<div class="col-span-2 p-4 rounded-2xl bg-[#f7f4ee] border border-dashed border-[#c9d2c7] text-center text-[11px] text-[#667369]">「${home.name}」目前可穿的上衣或下著不足，點選「＋ 新增衣物」或從其他家移轉衣服過來！</div>`;
       reason.textContent = 'AI 只會推薦你「目前所在家」裡狀態為「可穿」的單品。';
     } else {
-      grid.innerHTML = primary.items.map(it => `
-        <button type="button" class="home-item-open p-2.5 rounded-2xl bg-[#fffdf9] border border-[#e3ddd2] hover:border-[#44634c] text-left flex items-center gap-2.5" data-id="${it.id}">
-          ${E.renderGarmentVisual(it, 'w-11 h-11')}
-          <div class="min-w-0 flex-1">
-            <div class="text-[10px] text-[#667369]">${D.CAT_LABELS[it.category]}</div>
-            <div class="text-xs font-bold truncate">${it.name}</div>
-            <div class="text-[10px] text-[#44634c] tabular-nums">已穿 ${it.wears || 0} 次</div>
+      grid.innerHTML = primary.items.slice(0, 4).map(it => `
+        <button type="button" class="home-item-open group rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] hover:border-[#263d30] overflow-hidden text-left transition-all" data-id="${it.id}">
+          <div class="aspect-square w-full bg-[#f7f4ee] p-1.5 flex items-center justify-center overflow-hidden">
+            ${E.renderGarmentVisual(it, 'w-full h-full', { editorial: true })}
+          </div>
+          <div class="px-2 py-1.5 bg-[#fffdf9] border-t border-[#e3ddd2]">
+            <div class="text-[9px] text-[#667369] leading-none">${D.CAT_LABELS[it.category]}</div>
+            <div class="text-[11px] font-bold truncate text-[#1f2b23] mt-0.5">${it.name}</div>
           </div>
         </button>`).join('');
       grid.querySelectorAll('.home-item-open').forEach(b => b.addEventListener('click', () => openDetailDialog(b.dataset.id)));
-      reason.innerHTML = `<strong class="text-[#263d30]">推薦理由：</strong>${primary.reason}`;
+      reason.innerHTML = `<strong class="text-[#263d30]">AI 推薦：</strong>${primary.reason}`;
     }
 
-    // KPIs
+    // KPIs & Live 4-Feature Cards (Mini Calendar + Usage Rate Donut)
     const activeItems = state.wardrobe.filter(i => i.status !== 'sold');
     const homeItems = activeItems.filter(i => i.homeId === state.activeHomeId);
     const homeAvail = homeItems.filter(i => i.status === 'available').length;
@@ -333,6 +355,32 @@
     const priced = activeItems.filter(i => i.price > 0);
     const val = priced.reduce((s, i) => s + Number(i.price), 0);
     const wears = priced.reduce((s, i) => s + Number(i.wears || 0), 0);
+    const usedCount = activeItems.filter(i => (i.wears || 0) > 0).length;
+    const usagePct = activeItems.length ? Math.round((usedCount / activeItems.length) * 100) : 0;
+
+    // Live Radial Usage Donut on Feature Card 4
+    const donutEl = document.getElementById('home-usage-donut');
+    if (donutEl) {
+      donutEl.style.background = `conic-gradient(#263d30 0% ${usagePct}%, #dfe5dc ${usagePct}% 100%)`;
+      document.getElementById('home-usage-pct').textContent = `${usagePct}%`;
+      document.getElementById('home-usage-sub').textContent = `${usedCount}/${activeItems.length} 件曾穿過 · 累計 ${activeItems.reduce((s, i) => s + (i.wears || 0), 0)} 次`;
+    }
+
+    // Live Mini Calendar Preview on Feature Card 3
+    const miniCalEl = document.getElementById('home-mini-cal-preview');
+    const miniMonthEl = document.getElementById('home-mini-cal-month');
+    if (miniCalEl && miniMonthEl) {
+      const [cy, cm, cd] = today.split('-').map(Number);
+      miniMonthEl.textContent = `${cy}/${String(cm).padStart(2, '0')}`;
+      const cells = [];
+      for (let d = 1; d <= 21; d++) {
+        const iso = `${cy}-${String(cm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasLog = !!state.calendar[iso];
+        const isNow = d === Math.min(21, cd);
+        cells.push(`<div class="h-6 rounded-md flex items-center justify-center text-[9px] tabular-nums font-semibold" style="background:${isNow ? '#263d30' : (hasLog ? '#d7e4d4' : '#fffdf9')}; color:${isNow ? '#fffdf9' : '#263d30'}; border:1px solid ${isNow ? '#263d30' : '#e3ddd2'};">${d}</div>`);
+      }
+      miniCalEl.innerHTML = cells.join('');
+    }
 
     document.querySelectorAll('.closet-count-sync').forEach(el => el.textContent = activeItems.length);
     document.querySelectorAll('.resale-count-sync').forEach(el => el.textContent = activeListings);
@@ -382,19 +430,18 @@
             </div>
             <div class="text-xs text-[#667369] truncate mt-0.5">${log.note || '日常穿搭'} · ${items.map(i => i.name).join('＋')}</div>
           </div>
-          <div class="flex -space-x-2 shrink-0">${items.slice(0, 3).map(i => `<div class="w-8 h-8 rounded-full bg-[#fffdf9] border border-[#e3ddd2] p-0.5">${E.renderGarmentVisual(i, 'w-full h-full')}</div>`).join('')}</div>
+          <div class="flex -space-x-2 shrink-0">${items.slice(0, 3).map(i => `<div class="w-9 h-9 rounded-full bg-[#fffdf9] border border-[#e3ddd2] overflow-hidden p-0.5">${E.renderGarmentVisual(i, 'w-full h-full')}</div>`).join('')}</div>
         </button>`;
-    }).join('') : `<div class="text-xs text-[#667369] p-4 rounded-xl bg-[#f7f4ee] text-center">尚無穿搭日曆紀錄，點擊上方「今天就穿這套」即可開始累積！</div>`;
+    }).join('') : `<div class="text-xs text-[#667369] p-4 rounded-xl bg-[#f7f4ee] text-center">尚無穿搭日曆紀錄，點擊上方「採用這套穿搭」即可開始累積！</div>`;
     recEl.querySelectorAll('.recent-log-btn').forEach(b => b.addEventListener('click', () => {
       state.calSelectedDate = b.dataset.date; renderCalendar(); switchView('calendar');
     }));
   }
 
   // =========================================================================
-  // VIEW 2: MULTI-HOME DIGITAL CLOSET
+  // VIEW 2: MULTI-HOME DIGITAL CLOSET (EDITORIAL STUDIO PHOTO CARDS)
   // =========================================================================
   function renderCloset() {
-    // Render Multi-Home Filter Pills
     const pillBar = document.getElementById('closet-home-pills');
     const allCount = state.wardrobe.filter(i => i.status !== 'sold').length;
     pillBar.innerHTML = [
@@ -440,37 +487,41 @@
       const hm = getHomeById(item.homeId);
       const canSell = !['listed', 'sold'].includes(item.status);
       return `
-        <article class="wd-card wd-card-hover p-4 flex flex-col justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <button type="button" class="open-detail-btn p-1.5 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] shrink-0" data-id="${item.id}">
-              ${E.renderGarmentVisual(item, 'w-16 h-16')}
-            </button>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#f0ebe2] text-[#263d30] truncate">${hm ? `${hm.icon} ${hm.name}` : '未指定家'}</span>
-                <button type="button" class="fav-toggle-btn text-sm leading-none" data-id="${item.id}" style="color:${item.favorite ? '#b54035' : '#a0a89f'};">${item.favorite ? '♥' : '♡'}</button>
+        <article class="wd-card wd-card-hover group overflow-hidden flex flex-col justify-between">
+          <div>
+            <!-- Editorial Studio Photo Header (Ref Image 8) -->
+            <div class="garment-photo-stage p-3 border-b border-[#ece6db]">
+              <button type="button" class="open-detail-btn w-full h-full flex items-center justify-center" data-id="${item.id}" aria-label="檢視 ${item.name} 詳情">
+                ${E.renderGarmentVisual(item, 'w-32 h-32', { editorial: true })}
+              </button>
+              <span class="absolute top-2.5 left-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fffdf9]/90 backdrop-blur-sm border border-[#e3ddd2] text-[#263d30] max-w-[75%] truncate">
+                ${hm ? `${hm.icon} ${hm.name}` : '未指定家'}
+              </span>
+              <button type="button" class="fav-toggle-btn absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-[#fffdf9]/90 border border-[#e3ddd2] flex items-center justify-center text-sm shadow-sm" data-id="${item.id}" style="color:${item.favorite ? '#b54035' : '#96a097'};" aria-label="收藏最愛">${item.favorite ? '♥' : '♡'}</button>
+              ${item.isDemo ? `<span class="absolute bottom-2 right-2.5 text-[9px] px-1.5 py-0.5 rounded bg-[#fffdf9]/85 border border-[#e3ddd2] text-[#667369]">示範</span>` : ''}
+            </div>
+
+            <!-- Metadata Body -->
+            <div class="p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-[#667369]">
+                <span>${D.CAT_LABELS[item.category]} · ${item.fabric || '標準面料'}</span>
+                ${item.size ? `<span class="font-semibold">${item.size}</span>` : ''}
               </div>
-              <button type="button" class="open-detail-btn text-left text-sm font-bold leading-snug hover:underline mt-1 block" data-id="${item.id}">${item.name}</button>
-              <div class="flex flex-wrap items-center gap-1 mt-1 text-[10px] text-[#667369]">
-                <span>${D.CAT_LABELS[item.category]}</span>
-                ${item.size ? `<span>· ${item.size}</span>` : ''}
-                ${item.isDemo ? `<span class="px-1.5 py-0.5 rounded bg-[#f7f4ee] border border-[#e3ddd2]">示範</span>` : ''}
+              <button type="button" class="open-detail-btn text-left text-sm font-bold leading-snug hover:text-[#263d30] hover:underline block line-clamp-1" data-id="${item.id}">${item.name}</button>
+              <div class="tabular-nums text-[11px] text-[#667369] pt-0.5">
+                已穿 <strong class="text-[#1f2b23]">${item.wears || 0}</strong> 次 · CPW <strong class="text-[#263d30]">${E.formatCPW(item)}</strong>
               </div>
             </div>
           </div>
 
-          <div class="pt-2.5 border-t border-[#e3ddd2] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="tabular-nums text-[11px] text-[#667369]">
-              已穿 <strong class="text-[#1f2b23]">${item.wears || 0}</strong> 次 · CPW <strong class="text-[#263d30]">${E.formatCPW(item)}</strong>
-            </div>
-            <div class="flex items-center gap-1.5">
-              ${canSell ? `<button type="button" class="quick-sell-btn px-2 py-1 rounded-full text-[10px] font-bold border border-[#dfd0bc] bg-[#efe4d6]/70 text-[#896742] hover:bg-[#efe4d6]" data-id="${item.id}">🏷️ 賣出</button>` : ''}
-              <select class="quick-status-sel rounded-full px-2 py-1 text-[10px] font-bold border-0 cursor-pointer" data-id="${item.id}" style="background:${st.bg}; color:${st.color};">
-                ${['available', 'laundry', 'dryclean', 'lent', 'stored', 'resale', ...(item.status === 'listed' ? ['listed'] : []), ...(item.status === 'sold' ? ['sold'] : [])].map(k =>
-                  `<option value="${k}" ${item.status === k ? 'selected' : ''}>${D.STATUS_META[k].short}</option>`
-                ).join('')}
-              </select>
-            </div>
+          <!-- Action Footer -->
+          <div class="px-3.5 pb-3.5 pt-2 border-t border-[#f0ebe2] flex items-center justify-between gap-1.5">
+            ${canSell ? `<button type="button" class="quick-sell-btn px-2.5 py-1 rounded-full text-[10px] font-bold border border-[#dfd0bc] bg-[#efe4d6]/75 text-[#896742] hover:bg-[#efe4d6]" data-id="${item.id}">🏷️ 賣出</button>` : '<span></span>'}
+            <select class="quick-status-sel rounded-full px-2.5 py-1 text-[10px] font-bold border-0 cursor-pointer" data-id="${item.id}" style="background:${st.bg}; color:${st.color};">
+              ${['available', 'laundry', 'dryclean', 'lent', 'stored', 'resale', ...(item.status === 'listed' ? ['listed'] : []), ...(item.status === 'sold' ? ['sold'] : [])].map(k =>
+                `<option value="${k}" ${item.status === k ? 'selected' : ''}>${D.STATUS_META[k].short}</option>`
+              ).join('')}
+            </select>
           </div>
         </article>`;
     }).join('');
@@ -508,11 +559,14 @@
   }
 
   // =========================================================================
-  // VIEW 3: AI STYLIST (TRUE SINGLE-SLOT SWAP) + BUILDER + VISUAL SEARCH
+  // VIEW 3: AI STYLIST + BUILDER + 3-PANEL FITTING ROOM + VISUAL SEARCH
   // =========================================================================
   function renderStylist(keepCurrentOutfits = false) {
     document.querySelectorAll('.stylist-sub-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sub === state.stylistSub)));
-    ['recommend', 'builder', 'shopping'].forEach(s => { document.getElementById(`sub-${s}`).hidden = state.stylistSub !== s; });
+    ['recommend', 'builder', 'fitting', 'shopping'].forEach(s => {
+      const el = document.getElementById(`sub-${s}`);
+      if (el) el.hidden = state.stylistSub !== s;
+    });
 
     const wKey = getCurrentWeatherKey();
     const home = getActiveHome();
@@ -559,7 +613,7 @@
               ${o.items.map(it => `
                 <div class="p-2 rounded-xl bg-[#f7f4ee] border border-[#e3ddd2] flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    ${E.renderGarmentVisual(it, 'w-10 h-10')}
+                    ${E.renderGarmentVisual(it, 'w-11 h-11')}
                     <div class="min-w-0">
                       <div class="text-[10px] text-[#667369]">${D.CAT_LABELS[it.category]} · #${it.id}</div>
                       <div class="text-xs font-bold truncate">${it.name}</div>
@@ -579,7 +633,6 @@
           </div>
         </article>`).join('');
 
-      // TRUE Single-Category Slot Swap (only replaces clicked slot in that exact outfit!)
       grid.querySelectorAll('.sty-swap-btn').forEach(b => b.addEventListener('click', () => {
         const idx = Number(b.dataset.idx);
         const swapped = E.swapSingleSlot(current3Outfits[idx], b.dataset.cat, b.dataset.id, state.wardrobe, state.activeHomeId, state.excludeId);
@@ -610,6 +663,7 @@
     }
 
     renderBuilder();
+    renderFittingRoom();
     renderShoppingHelper();
   }
 
@@ -624,7 +678,7 @@
       return `
         <div class="p-3 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] flex flex-col items-center gap-2 text-center">
           <span class="text-[11px] font-bold text-[#44634c]">${D.CAT_LABELS[cat]}</span>
-          ${E.renderGarmentVisual(curItem, 'w-16 h-16')}
+          ${E.renderGarmentVisual(curItem, 'w-20 h-20')}
           <select class="builder-sel wd-input !py-1 !px-2 text-[11px]" data-cat="${cat}">
             <option value="">（不搭）</option>
             ${avail.map(i => `<option value="${i.id}" ${curItem && curItem.id === i.id ? 'selected' : ''}>${i.name}</option>`).join('')}
@@ -658,6 +712,194 @@
     listEl.querySelectorAll('.plan-saved-btn').forEach(b => b.addEventListener('click', () => { const so = state.savedOutfits.find(x => x.id === b.dataset.id); const d = document.getElementById('builder-date').value || getTodayISO(); if (so) logOutfitToDate(d, so.itemIds, `預排：${so.name}`, d > getTodayISO() ? 'planned' : 'worn'); }));
   }
 
+  // -------------------------------------------------------------------------
+  // SUB C: 3-PANEL INTERACTIVE VIRTUAL FITTING STUDIO (Ref Images 3, 4, 5, 10, 11)
+  // -------------------------------------------------------------------------
+  function inferTryOnKey(item) {
+    if (item.tryOnImageKey && D.IMG_ASSETS[item.tryOnImageKey]) return item.tryOnImageKey;
+    if (item.silhouette === 'trench' || item.silhouette === 'windbreaker') return 'tryon_trench';
+    if (item.silhouette === 'cardigan') return 'tryon_knit';
+    if (item.silhouette === 'blazer') return 'tryon_blazer';
+    return 'tryon_base';
+  }
+
+  const DEFAULT_SIZE_CHART = [
+    { size: 'S', s: 39.5, c: 50, l: 68 },
+    { size: 'M', s: 42, c: 54, l: 72 },
+    { size: 'L', s: 44.5, c: 58, l: 76 }
+  ];
+
+  function getFittingCatalog() {
+    const brandItems = getBrandFeed().map(p => ({
+      ...p,
+      source: 'brand',
+      sourceLabel: p.tryOnSponsored ? '✨ 贊助免費' : '品牌單品',
+      displayPrice: `NT$${p.price.toLocaleString()}`,
+      tryOnImageKey: inferTryOnKey(p),
+      sizeChart: p.sizeChart || DEFAULT_SIZE_CHART
+    }));
+
+    const resaleItems = state.secondhand.filter(s => s.status === 'active').map(s => ({
+      ...s,
+      source: 'resale',
+      brand: s.seller,
+      sourceLabel: '♻️ 二手認證',
+      displayPrice: `NT$${s.askPrice.toLocaleString()}`,
+      tryOnSponsored: true,
+      tryOnImageKey: inferTryOnKey(s),
+      sizeChart: DEFAULT_SIZE_CHART
+    }));
+
+    const closetItems = E.getAvailablePool(state.wardrobe, state.activeHomeId).slice(0, 8).map(c => ({
+      ...c,
+      source: 'closet',
+      brand: `${getActiveHome().icon} 我的衣櫃`,
+      sourceLabel: '🧥 衣櫃實品',
+      displayPrice: c.price ? `CPW ${E.formatCPW(c)}` : '已擁有',
+      tryOnSponsored: true,
+      tryOnImageKey: inferTryOnKey(c),
+      sizeChart: DEFAULT_SIZE_CHART
+    }));
+
+    return [...brandItems, ...resaleItems, ...closetItems];
+  }
+
+  function renderFittingRoom() {
+    const catalog = getFittingCatalog();
+    let activeItem = catalog.find(x => x.id === state.tryOnProdId) || catalog[0];
+    if (!activeItem) return;
+    state.tryOnProdId = activeItem.id;
+
+    // Filter picker list by source tab
+    document.querySelectorAll('.fitting-cat-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fcat === state.fittingCat)));
+    const filtered = state.fittingCat === 'all' ? catalog : catalog.filter(x => x.source === state.fittingCat);
+    const pageSize = 6;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    if (state.fittingPage >= totalPages) state.fittingPage = 0;
+    const pageItems = filtered.slice(state.fittingPage * pageSize, (state.fittingPage + 1) * pageSize);
+
+    document.getElementById('fitting-page-indicator').textContent = `${state.fittingPage + 1}/${totalPages}`;
+    document.getElementById('tryon-quota-badge').textContent = `非合作免費配額 ${state.freeTryOnLeft}/2 · 贊助＆自有無限`;
+
+    // 1. LEFT PANEL: CURRENT LOOK (Active Piece + Real Matching Closet Base Layers)
+    const avail = E.getAvailablePool(state.wardrobe, state.activeHomeId);
+    const baseTop = avail.find(i => i.category === 'top' && i.id !== activeItem.id);
+    const baseBottom = avail.find(i => i.category === 'bottom' && i.id !== activeItem.id);
+    const lookLayers = [
+      { role: '試穿主角', item: activeItem, highlight: true },
+      ...(activeItem.category !== 'top' && baseTop ? [{ role: '衣櫃內搭', item: baseTop, highlight: false }] : []),
+      ...(activeItem.category !== 'bottom' && baseBottom ? [{ role: '衣櫃下著', item: baseBottom, highlight: false }] : [])
+    ];
+
+    document.getElementById('fitting-look-source').textContent = activeItem.sourceLabel;
+    document.getElementById('fitting-current-look').innerHTML = lookLayers.map(layer => `
+      <div class="p-2.5 rounded-2xl border flex items-center gap-2.5" style="background:${layer.highlight ? '#e4ece1' : '#f7f4ee'}; border-color:${layer.highlight ? '#263d30' : '#e3ddd2'};">
+        ${E.renderGarmentVisual(layer.item, 'w-12 h-12')}
+        <div class="min-w-0 flex-1">
+          <div class="text-[10px] font-bold" style="color:${layer.highlight ? '#263d30' : '#667369'};">${layer.role} · ${D.CAT_LABELS[layer.item.category] || '單品'}</div>
+          <div class="text-xs font-bold truncate text-[#1f2b23]">${layer.item.name}</div>
+          <div class="text-[10px] text-[#586258] truncate">${layer.item.fabric || '精選布料'} · ${layer.highlight ? activeItem.displayPrice : `已穿 ${layer.item.wears || 0} 次`}</div>
+        </div>
+      </div>`).join('');
+
+    // Swatches (Ref Image 3)
+    const activeSwatch = D.FITTING_SWATCHES.find(sw => sw.id === state.fittingSwatch) || D.FITTING_SWATCHES[0];
+    document.getElementById('fitting-swatch-label').textContent = activeSwatch.label;
+    document.getElementById('fitting-fabric-note').textContent = `材質參考：${activeItem.fabric || '防潑水機能斜紋布'}｜色調濾鏡：${activeSwatch.fabricHint}`;
+    const swEl = document.getElementById('fitting-swatches');
+    swEl.innerHTML = D.FITTING_SWATCHES.map(sw => `
+      <button type="button" class="swatch-dot" data-sw="${sw.id}" aria-pressed="${sw.id === activeSwatch.id}" title="${sw.label}" aria-label="切換色調：${sw.label}" style="background:${sw.hex};"></button>
+    `).join('');
+    swEl.querySelectorAll('.swatch-dot').forEach(b => b.addEventListener('click', () => {
+      state.fittingSwatch = b.dataset.sw;
+      renderFittingRoom();
+    }));
+
+    // AI Flat-Lay Sizing
+    const sz = E.computeAISizing(activeItem.sizeChart || DEFAULT_SIZE_CHART, {
+      h: Number(document.getElementById('sz-h').value) || 164,
+      w: Number(document.getElementById('sz-w').value) || 54,
+      favS: Number(document.getElementById('sz-s').value) || 41,
+      favC: Number(document.getElementById('sz-c').value) || 52
+    });
+    document.getElementById('sizing-result').innerHTML = `
+      <div class="flex items-center justify-between gap-1">
+        <strong class="text-xs text-[#263d30]">推薦尺碼：${sz.best.size} 碼</strong>
+        <span class="px-2 py-0.5 rounded-full bg-[#263d30] text-white text-[10px] font-bold tabular-nums">${sz.best.conf}% 信心</span>
+      </div>
+      <div class="text-[#4f5c52] leading-snug">肩寬 ${sz.best.s}cm（差 ${sz.best.dS}cm）· 胸寬 ${sz.best.c}cm（差 ${sz.best.dC}cm）</div>`;
+
+    // 2. CENTER PANEL: FULL-BODY STUDIO STAGE + 4-ANGLE BAR (Ref Images 4 & 10)
+    const activeAngle = D.FITTING_ANGLES.find(a => a.id === state.fittingAngle) || D.FITTING_ANGLES[0];
+    const pct = state.tryOnSlider;
+    document.getElementById('tryon-slider').value = pct;
+    document.getElementById('tryon-slider-val').textContent = pct === 100 ? '100% 試穿示意' : (pct === 0 ? '原穿搭' : `對比 ${pct}%`);
+    document.getElementById('fitting-stage-badge').textContent = `${activeAngle.deg} ${activeAngle.label}${userModelPhotoUrl ? ' · 自訂照片' : ''}`;
+    document.getElementById('fitting-angle-note').textContent = activeAngle.note;
+    document.getElementById('btn-tryon-reset-model').classList.toggle('hidden', !userModelPhotoUrl);
+
+    const baseSrc = userModelPhotoUrl || D.IMG_ASSETS.tryon_base;
+    const tryOnSrc = D.IMG_ASSETS[activeItem.tryOnImageKey] || D.IMG_ASSETS.tryon_trench;
+    document.getElementById('tryon-stage').innerHTML = `
+      <img src="${baseSrc}" alt="試穿前原穿搭" class="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-300" style="transform:${activeAngle.transform};">
+      <img src="${tryOnSrc}" alt="${activeItem.name} 試穿預覽" class="absolute inset-0 w-full h-full object-cover object-top transition-all duration-300" style="clip-path: inset(0 ${100 - pct}% 0 0); transform:${activeAngle.transform}; filter:${activeSwatch.filter};">
+      ${pct > 0 && pct < 100 ? `<div class="absolute inset-y-0 w-0.5 bg-white shadow-lg" style="left:${pct}%;"></div>` : ''}`;
+
+    const angEl = document.getElementById('fitting-angles');
+    angEl.innerHTML = D.FITTING_ANGLES.map(a => `
+      <button type="button" class="angle-btn sub-pill !rounded-xl !py-1.5 !px-2 text-center !text-[11px]" data-angle="${a.id}" aria-pressed="${a.id === activeAngle.id}">
+        <span class="font-bold">${a.deg}</span> <span class="hidden sm:inline">${a.label.slice(0, 2)}</span>
+      </button>`).join('');
+    angEl.querySelectorAll('.angle-btn').forEach(b => b.addEventListener('click', () => {
+      state.fittingAngle = b.dataset.angle;
+      renderFittingRoom();
+    }));
+
+    const actionBtn = document.getElementById('btn-fitting-action');
+    if (activeItem.source === 'brand') actionBtn.textContent = '官網查看 / 記錄歸因 ↗';
+    else if (activeItem.source === 'resale') actionBtn.textContent = '🛍️ 去二手店入手';
+    else actionBtn.textContent = '🧥 查看衣櫃詳情';
+
+    // 3. RIGHT PANEL: INTERACTIVE GARMENT PICKER TILES (Ref Images 5, 10, 11)
+    const pickerGrid = document.getElementById('fitting-picker-grid');
+    pickerGrid.innerHTML = pageItems.length ? pageItems.map(item => {
+      const selected = item.id === activeItem.id;
+      return `
+        <button type="button" class="fitting-tile group p-2 text-left flex flex-col justify-between gap-1.5" data-id="${item.id}" aria-selected="${selected}">
+          <div class="relative aspect-square w-full rounded-xl bg-[#f7f4ee] overflow-hidden flex items-center justify-center p-1.5">
+            ${E.renderGarmentVisual(item, 'w-full h-full', { editorial: true })}
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#fffdf9]/90 border border-[#e3ddd2] text-[#263d30]">${item.sourceLabel}</span>
+            ${selected ? `<span class="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full bg-[#263d30] text-white text-[10px] flex items-center justify-center font-bold">✓</span>` : ''}
+          </div>
+          <div class="px-0.5">
+            <div class="text-[11px] font-bold text-[#1f2b23] truncate">${item.name}</div>
+            <div class="text-[10px] text-[#667369] truncate tabular-nums">${item.displayPrice}</div>
+          </div>
+        </button>`;
+    }).join('') : `<div class="col-span-2 p-6 text-center text-xs text-[#667369] rounded-2xl bg-[#f7f4ee]">此分類目前無可試穿單品</div>`;
+
+    pickerGrid.querySelectorAll('.fitting-tile').forEach(btn => btn.addEventListener('click', () => {
+      const picked = catalog.find(x => x.id === btn.dataset.id);
+      if (!picked) return;
+      if (picked.source === 'brand' && !picked.tryOnSponsored && picked.id !== state.tryOnProdId) {
+        if (state.freeTryOnLeft <= 0) {
+          showToast('本月非合作單品免費 2 次試穿已用完，請試穿「✨ 贊助免費」、二手好物或你的衣櫃實品！');
+          return;
+        }
+        state.freeTryOnLeft -= 1;
+      } else if (picked.source === 'brand' && picked.tryOnSponsored) {
+        recordB2BEvent('SPONSORED_TRYON', picked);
+      }
+      state.tryOnProdId = picked.id;
+      state.tryOnSlider = 100;
+      saveState();
+      renderFittingRoom();
+      showToast(picked.source === 'brand' && picked.tryOnSponsored
+        ? `✨ 已換穿「${picked.name}」（品牌贊助免費，歸因事件已同步）`
+        : `✨ 已換穿「${picked.name}」`);
+    }));
+  }
+
   function renderShoppingHelper() {
     const preset = D.SHOP_PRESETS[state.shopPreset];
     document.querySelectorAll('.preset-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === state.shopPreset && !uploadedShopUrl)));
@@ -686,12 +928,12 @@
     document.getElementById('shop-breakdown').innerHTML = rows.map(({ g, match, validCombos }) => {
       if (match.tier === 'owned') {
         const hm = getHomeById(match.item.homeId);
-        return `<div class="p-3 rounded-2xl bg-[#e4ece1]/75 border border-[#c8d6c4] flex items-center gap-3">${E.renderGarmentVisual(g, 'w-11 h-11')}<div class="text-xs"><div class="font-bold text-[#263d30]">✓ 已擁有 (${match.pct}%)：${g.label}</div><div class="text-[#586258] mt-0.5">對應衣櫥：<strong>${match.item.name}</strong>（#${match.item.id} · ${hm?.icon || ''} ${hm?.name || ''}）— 不建議重複購買。</div></div></div>`;
+        return `<div class="p-3 rounded-2xl bg-[#e4ece1]/75 border border-[#c8d6c4] flex items-center gap-3">${E.renderGarmentVisual(g, 'w-12 h-12')}<div class="text-xs"><div class="font-bold text-[#263d30]">✓ 已擁有 (${match.pct}%)：${g.label}</div><div class="text-[#586258] mt-0.5">對應衣櫥：<strong>${match.item.name}</strong>（#${match.item.id} · ${hm?.icon || ''} ${hm?.name || ''}）— 不建議重複購買。</div></div></div>`;
       }
       if (match.tier === 'similar') {
-        return `<div class="p-3 rounded-2xl bg-[#e8edf1]/75 border border-[#cbd6de] flex items-center gap-3">${E.renderGarmentVisual(g, 'w-11 h-11')}<div class="text-xs"><div class="font-bold text-[#465c70]">? 可能相似 (${match.pct}% · 建議確認)：${g.label}</div><div class="text-[#586258] mt-0.5">${match.reason}</div></div></div>`;
+        return `<div class="p-3 rounded-2xl bg-[#e8edf1]/75 border border-[#cbd6de] flex items-center gap-3">${E.renderGarmentVisual(g, 'w-12 h-12')}<div class="text-xs"><div class="font-bold text-[#465c70]">? 可能相似 (${match.pct}% · 建議確認)：${g.label}</div><div class="text-[#586258] mt-0.5">${match.reason}</div></div></div>`;
       }
-      return `<div class="p-3 rounded-2xl bg-[#efe4d6]/70 border border-[#dfd0bc] flex items-center gap-3">${E.renderGarmentVisual(g, 'w-11 h-11')}<div class="text-xs"><div class="font-bold text-[#896742]">★ 真正缺件：${g.label}</div><div class="text-[#586258] mt-0.5">排除天氣與色系衝突後，估算可與目前家衣櫃新增 <strong>+${validCombos.count} 套有效搭配</strong>${validCombos.samples[0] ? `（例：${validCombos.samples[0].join('＋')}）` : ''}。</div></div></div>`;
+      return `<div class="p-3 rounded-2xl bg-[#efe4d6]/70 border border-[#dfd0bc] flex items-center gap-3">${E.renderGarmentVisual(g, 'w-12 h-12')}<div class="text-xs"><div class="font-bold text-[#896742]">★ 真正缺件：${g.label}</div><div class="text-[#586258] mt-0.5">排除天氣與色系衝突後，估算可與目前家衣櫃新增 <strong>+${validCombos.count} 套有效搭配</strong>${validCombos.samples[0] ? `（例：${validCombos.samples[0].join('＋')}）` : ''}。</div></div></div>`;
     }).join('');
 
     // 70/30 Brand Feed (Quality Score >= 0.75, max 1 Sponsored)
@@ -706,7 +948,7 @@
     bfEl.innerHTML = curated.map(p => `
       <div class="p-3 rounded-2xl bg-[#fffdf9] border border-[#e3ddd2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          ${E.renderGarmentVisual(p, 'w-12 h-12')}
+          ${E.renderGarmentVisual(p, 'w-14 h-14')}
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
               ${p.sponsored ? `<span class="px-2 py-0.5 rounded-full font-bold bg-[#efe4d6] text-[#896742]">合作贊助</span>` : `<span class="px-2 py-0.5 rounded-full bg-[#f0ebe2] text-[#667369]">自然推薦</span>`}
@@ -718,7 +960,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" class="bf-tryon-btn btn-primary px-3 py-1.5 text-[11px]" data-id="${p.id}">${p.tryOnSponsored ? '✨ 贊助免費試穿' : '2D 試穿'}</button>
+          <button type="button" class="bf-tryon-btn btn-primary px-3 py-1.5 text-[11px]" data-id="${p.id}">${p.tryOnSponsored ? '✨ 進試衣間免費穿' : '✨ 進試衣間試穿'}</button>
           <button type="button" class="bf-click-btn btn-secondary px-2.5 py-1.5 text-[11px]" data-id="${p.id}">官網 ↗</button>
         </div>
       </div>`).join('');
@@ -731,44 +973,19 @@
       } else {
         recordB2BEvent('SPONSORED_TRYON', p);
       }
-      state.tryOnProdId = p.id; state.tryOnSlider = 100; saveState(); renderShoppingHelper();
-      showToast(p.tryOnSponsored ? `✨ 由 ${p.brand} 贊助完成 2D 試穿示意（事件已同步至品牌合作中心）！` : `✨ 2D 試穿示意完成，本月剩餘免費配額 ${state.freeTryOnLeft} 次。`);
+      state.tryOnProdId = p.id; state.tryOnSlider = 100; state.stylistSub = 'fitting'; state.fittingCat = 'brand'; state.fittingPage = 0;
+      saveState(); renderStylist(true);
+      showToast(p.tryOnSponsored ? `✨ 已帶入虛擬試衣間（${p.brand} 贊助免費，事件已同步）！` : `✨ 已帶入虛擬試衣間，本月剩餘免費配額 ${state.freeTryOnLeft} 次。`);
     }));
     bfEl.querySelectorAll('.bf-click-btn').forEach(b => b.addEventListener('click', () => {
       const p = curated.find(x => x.id === b.dataset.id); if (!p) return;
       recordB2BEvent('CPC_CLICK', p);
       showToast(`已記錄可歸因 UTM 點擊（${p.brand}），可於「品牌合作中心」查看即時歸因！`);
     }));
-
-    // 2D Try-On & Sizing
-    const allFeed = getBrandFeed();
-    const sel = document.getElementById('tryon-select');
-    sel.innerHTML = allFeed.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-    sel.value = allFeed.some(p => p.id === state.tryOnProdId) ? state.tryOnProdId : allFeed[0].id;
-    const prod = allFeed.find(p => p.id === sel.value) || allFeed[0];
-    document.getElementById('tryon-quota-badge').textContent = `免費配額 ${state.freeTryOnLeft}/2 · 贊助無限`;
-
-    const pct = state.tryOnSlider;
-    document.getElementById('tryon-slider').value = pct;
-    document.getElementById('tryon-slider-val').textContent = pct === 100 ? '100% 試穿示意' : (pct === 0 ? '原穿搭' : `對比 ${pct}%`);
-    document.getElementById('tryon-stage').innerHTML = `
-      <img src="${D.IMG_ASSETS.tryon_base}" alt="試穿前" class="absolute inset-0 w-full h-full object-cover object-top">
-      <img src="${D.IMG_ASSETS[prod.tryOnImageKey] || D.IMG_ASSETS.tryon_trench}" alt="試穿示意" class="absolute inset-0 w-full h-full object-cover object-top" style="clip-path: inset(0 ${100 - pct}% 0 0);">
-      ${pct > 0 && pct < 100 ? `<div class="absolute inset-y-0 w-0.5 bg-white shadow" style="left:${pct}%;"></div>` : ''}`;
-
-    const sz = E.computeAISizing(prod.sizeChart, {
-      h: Number(document.getElementById('sz-h').value) || 164,
-      w: Number(document.getElementById('sz-w').value) || 54,
-      favS: Number(document.getElementById('sz-s').value) || 41,
-      favC: Number(document.getElementById('sz-c').value) || 52
-    });
-    document.getElementById('sizing-result').innerHTML = `
-      <div class="flex items-center justify-between"><strong class="text-sm text-[#263d30]">建議尺碼：${sz.best.size} 碼</strong><span class="px-2.5 py-0.5 rounded-full bg-[#263d30] text-white font-bold tabular-nums">${sz.best.conf}% 信心區間</span></div>
-      <div class="text-[#4f5c52]">平量比對：肩寬 ${sz.best.s}cm（差 ${sz.best.dS}cm）、胸寬 ${sz.best.c}cm（差 ${sz.best.dC}cm）。資料完整度：身高＋體重＋愛衣平量。</div>`;
   }
 
   // =========================================================================
-  // VIEW 4: SECONDHAND CIRCULAR SHOP (NEW!)
+  // VIEW 4: SECONDHAND CIRCULAR SHOP (STUDIO PHOTO EDITION)
   // =========================================================================
   function openSellDialog(itemId) {
     const it = getItem(itemId); if (!it) return;
@@ -804,7 +1021,6 @@
     document.getElementById('resale-stat-listed').textContent = `${myActive.length} 件`;
     document.getElementById('resale-stat-ready').textContent = `${readyCandidates.length} 件`;
 
-    // Browse Market
     const q = document.getElementById('resale-search').value.trim().toLowerCase();
     const reg = document.getElementById('resale-region').value;
     const cat = document.getElementById('resale-cat').value;
@@ -830,45 +1046,59 @@
       const condLbl = D.CONDITION_META[s.condition]?.label || '九成新';
       const discount = s.originalPrice > s.askPrice ? Math.round((s.askPrice / s.originalPrice) * 100) : null;
       let compatBadge = '';
-      if (s.isOwn) compatBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#263d30] text-white">我的上架單品</span>`;
-      else if (match.tier === 'owned') compatBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#faeae8] text-[#b54035]">⚠️ 你衣櫥已有相似款 (${match.pct}%)</span>`;
-      else compatBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e4ece1] text-[#263d30]">★ 缺件補齊 · 可新配 +${combos.count} 套</span>`;
+      if (s.isOwn) compatBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#263d30] text-white">我的上架單品</span>`;
+      else if (match.tier === 'owned') compatBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#faeae8] text-[#b54035]">⚠️ 你衣櫥已有相似款 (${match.pct}%)</span>`;
+      else compatBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#e4ece1] text-[#263d30]">★ 缺件補齊 · 可新配 +${combos.count} 套</span>`;
 
       return `
-        <article class="wd-card wd-card-hover p-4 flex flex-col justify-between gap-3">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-1 text-[10px]">
-              <span class="px-2 py-0.5 rounded-full bg-[#f0ebe2] text-[#263d30] font-semibold">${s.homeLabel}</span>
-              ${s.isDemo ? `<span class="text-[#667369]">示範二手品</span>` : `<span class="text-[#44634c] font-bold">你的實品</span>`}
+        <article class="wd-card wd-card-hover group overflow-hidden flex flex-col justify-between">
+          <div>
+            <!-- Editorial Studio Photo Header -->
+            <div class="garment-photo-stage-wide p-3 border-b border-[#ece6db]">
+              ${E.renderGarmentVisual(s, 'w-32 h-32', { editorial: true })}
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#fffdf9]/90 backdrop-blur-sm border border-[#e3ddd2] text-[10px] text-[#263d30] font-bold">${s.homeLabel}</span>
+              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#fffdf9]/90 border border-[#e3ddd2] text-[10px] font-semibold" style="color:${s.isDemo ? '#667369' : '#263d30'};">${s.isDemo ? '示範二手品' : '你的實品'}</span>
+              <div class="absolute bottom-2.5 left-2.5">${compatBadge}</div>
             </div>
-            <div class="flex items-start gap-3">
-              <div class="p-1.5 rounded-2xl bg-[#f7f4ee] border border-[#e3ddd2] shrink-0">${E.renderGarmentVisual(s, 'w-16 h-16')}</div>
-              <div class="min-w-0 flex-1">
-                <h3 class="text-sm font-bold leading-snug">${s.name}</h3>
+
+            <div class="p-4 space-y-2">
+              <div>
+                <h3 class="text-sm font-bold leading-snug text-[#1f2b23]">${s.name}</h3>
                 <div class="text-[11px] text-[#667369] mt-0.5">${s.seller} · 尺寸 ${s.size || 'M'}</div>
-                <div class="flex flex-wrap gap-1 mt-1 text-[10px]">
-                  <span class="px-1.5 py-0.5 rounded bg-[#f7f4ee] border border-[#e3ddd2]">${condLbl}</span>
-                  <span class="px-1.5 py-0.5 rounded bg-[#e4ece1]/60 text-[#263d30]">認證穿著 ${s.wears || 0} 次</span>
-                </div>
               </div>
+              <div class="flex flex-wrap gap-1.5 text-[10px]">
+                <span class="px-2 py-0.5 rounded-full bg-[#f7f4ee] border border-[#e3ddd2]">${condLbl}</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#e4ece1]/70 text-[#263d30] font-semibold">認證穿著 ${s.wears || 0} 次</span>
+              </div>
+              <p class="text-[11px] text-[#586258] line-clamp-2 leading-relaxed">${s.note || ''}</p>
             </div>
-            <div>${compatBadge}</div>
-            <p class="text-[11px] text-[#586258] line-clamp-2">${s.note || ''}</p>
           </div>
 
-          <div class="pt-3 border-t border-[#e3ddd2] flex items-center justify-between gap-2">
+          <div class="px-4 pb-4 pt-3 border-t border-[#f0ebe2] flex items-center justify-between gap-2">
             <div class="tabular-nums">
               <strong class="text-base text-[#263d30]">NT$${s.askPrice.toLocaleString()}</strong>
               ${s.originalPrice ? `<span class="text-[11px] text-[#667369] line-through ml-1">$${s.originalPrice.toLocaleString()}</span>` : ''}
               ${discount ? `<span class="text-[10px] font-bold text-[#9a7448] ml-1">${(discount / 10).toFixed(1)}折</span>` : ''}
             </div>
-            ${s.isOwn
-              ? `<button type="button" class="resale-manage-btn btn-secondary px-3 py-1.5 text-xs" data-id="${s.id}">管理賣場</button>`
-              : `<button type="button" class="resale-buy-btn btn-primary px-3.5 py-1.5 text-xs" data-id="${s.id}">模擬收進衣櫥</button>`}
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="resale-tryon-btn btn-secondary px-2.5 py-1.5 text-[11px]" data-id="${s.id}">✨ 試穿</button>
+              ${s.isOwn
+                ? `<button type="button" class="resale-manage-btn btn-secondary px-3 py-1.5 text-[11px]" data-id="${s.id}">管理</button>`
+                : `<button type="button" class="resale-buy-btn btn-primary px-3 py-1.5 text-[11px]" data-id="${s.id}">收進衣櫥</button>`}
+            </div>
           </div>
         </article>`;
     }).join('') : `<div class="col-span-full wd-card p-8 text-center text-xs text-[#667369]">目前沒有符合條件的二手商品。</div>`;
 
+    grid.querySelectorAll('.resale-tryon-btn').forEach(b => b.addEventListener('click', () => {
+      state.tryOnProdId = b.dataset.id;
+      state.fittingCat = 'resale';
+      state.fittingPage = 0;
+      state.stylistSub = 'fitting';
+      state.tryOnSlider = 100;
+      saveState(); renderStylist(true); switchView('stylist');
+      showToast('✨ 已將此二手認證單品帶入虛擬試衣間！');
+    }));
     grid.querySelectorAll('.resale-manage-btn').forEach(b => b.addEventListener('click', () => { state.resaleSub = 'mine'; renderResale(); }));
     grid.querySelectorAll('.resale-buy-btn').forEach(b => b.addEventListener('click', () => {
       const listing = state.secondhand.find(x => x.id === b.dataset.id); if (!listing) return;
@@ -886,6 +1116,7 @@
         season: listing.season || '四季',
         style: listing.style || 'minimal',
         size: listing.size || 'M',
+        photoUrl: listing.photoUrl || null,
         price: listing.askPrice,
         wears: 0,
         status: 'available',
@@ -1325,13 +1556,21 @@
   document.getElementById('btn-refresh-weather').addEventListener('click', syncActiveHomeWeather);
   document.getElementById('home-occasion').addEventListener('change', e => { state.occasion = e.target.value; saveState(); renderAll(); });
   document.getElementById('btn-home-shuffle').addEventListener('click', () => { state.homeSeed += 1; renderHome(); });
-  document.getElementById('btn-home-wear-today').addEventListener('click', () => {
+  const wearTodayPrimary = () => {
     const p = E.generate3RealOutfits({ wardrobe: state.wardrobe, homeId: state.activeHomeId, weatherKey: getCurrentWeatherKey(), occasion: state.occasion, stylePref: state.stylePref, feedback: state.feedback, seed: state.homeSeed })[0];
     if (p) logOutfitToDate(getTodayISO(), p.items.map(i => i.id), `${D.OCCASION_LABELS[state.occasion]} · 今日首選`, 'worn');
-  });
+  };
+  document.getElementById('btn-home-wear-today').addEventListener('click', wearTodayPrimary);
+  document.getElementById('btn-phone-wear-today').addEventListener('click', wearTodayPrimary);
+  document.getElementById('btn-home-go-fitting').addEventListener('click', () => { state.stylistSub = 'fitting'; renderStylist(true); switchView('stylist'); });
   document.getElementById('btn-home-go-scan').addEventListener('click', () => { state.stylistSub = 'shopping'; renderStylist(true); switchView('stylist'); });
   document.getElementById('btn-home-go-resale').addEventListener('click', () => switchView('resale'));
   document.getElementById('btn-home-go-calendar').addEventListener('click', () => switchView('calendar'));
+  document.querySelectorAll('.home-feature-jump').forEach(btn => btn.addEventListener('click', () => {
+    const target = btn.dataset.target;
+    if (target === 'stylist') { state.stylistSub = 'recommend'; renderStylist(true); }
+    switchView(target);
+  }));
 
   document.getElementById('closet-search').addEventListener('input', e => { state.closetSearch = e.target.value; renderCloset(); });
   document.getElementById('closet-status-filter').addEventListener('change', e => { state.closetStatus = e.target.value; renderCloset(); });
@@ -1366,6 +1605,76 @@
     logOutfitToDate(d, ids, document.getElementById('builder-name').value.trim() || '自訂預排造型', d > getTodayISO() ? 'planned' : 'worn');
   });
 
+  // 3-Panel Virtual Fitting Studio Controls
+  document.querySelectorAll('.fitting-cat-btn').forEach(b => b.addEventListener('click', () => {
+    state.fittingCat = b.dataset.fcat;
+    state.fittingPage = 0;
+    renderFittingRoom();
+  }));
+  document.getElementById('btn-fitting-prev').addEventListener('click', () => {
+    const catalog = getFittingCatalog();
+    const filtered = state.fittingCat === 'all' ? catalog : catalog.filter(x => x.source === state.fittingCat);
+    const totalPages = Math.max(1, Math.ceil(filtered.length / 6));
+    state.fittingPage = (state.fittingPage - 1 + totalPages) % totalPages;
+    renderFittingRoom();
+  });
+  document.getElementById('btn-fitting-next').addEventListener('click', () => {
+    const catalog = getFittingCatalog();
+    const filtered = state.fittingCat === 'all' ? catalog : catalog.filter(x => x.source === state.fittingCat);
+    const totalPages = Math.max(1, Math.ceil(filtered.length / 6));
+    state.fittingPage = (state.fittingPage + 1) % totalPages;
+    renderFittingRoom();
+  });
+  document.getElementById('tryon-slider').addEventListener('input', e => {
+    state.tryOnSlider = Number(e.target.value);
+    renderFittingRoom();
+  });
+  ['sz-h', 'sz-w', 'sz-s', 'sz-c'].forEach(id => document.getElementById(id).addEventListener('input', renderFittingRoom));
+  document.getElementById('tryon-user-upload').addEventListener('change', e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      userModelPhotoUrl = ev.target.result;
+      state.tryOnSlider = 50;
+      renderFittingRoom();
+      showToast('📷 已套用你的本機全身照（僅存本機記憶體，正式版 24h 自動銷毀）！');
+    };
+    r.readAsDataURL(f);
+  });
+  document.getElementById('btn-tryon-reset-model').addEventListener('click', () => {
+    userModelPhotoUrl = null;
+    state.tryOnSlider = 100;
+    renderFittingRoom();
+    showToast('已切回預設棚拍模特。');
+  });
+  document.getElementById('btn-fitting-save-look').addEventListener('click', () => {
+    const active = getFittingCatalog().find(x => x.id === state.tryOnProdId);
+    const avail = E.getAvailablePool(state.wardrobe, state.activeHomeId);
+    const ids = [
+      ...(active?.source === 'closet' ? [active.id] : []),
+      avail.find(i => i.category === 'top')?.id,
+      avail.find(i => i.category === 'bottom')?.id
+    ].filter(Boolean);
+    if (ids.length < 2) { showToast('目前家可穿衣櫃不足 2 件，無法收藏組合。'); return; }
+    const name = `試穿靈感：${active?.name?.slice(0, 14) || '新搭配'}`;
+    state.savedOutfits.unshift({ id: 'so_' + Date.now(), homeId: state.activeHomeId, name, itemIds: [...new Set(ids)] });
+    saveState(); renderBuilder();
+    showToast(`★ 已將「${name}」收藏至穿搭組合器！`);
+  });
+  document.getElementById('btn-fitting-action').addEventListener('click', () => {
+    const active = getFittingCatalog().find(x => x.id === state.tryOnProdId);
+    if (!active) return;
+    if (active.source === 'brand') {
+      recordB2BEvent('CPC_CLICK', active);
+      showToast(`已記錄可歸因 UTM 點擊（${active.brand}），可於「品牌合作中心」查看即時歸因！`);
+    } else if (active.source === 'resale') {
+      state.resaleSub = 'browse'; renderResale(); switchView('resale');
+      showToast(`已前往二手商店查看「${active.name}」！`);
+    } else {
+      openDetailDialog(active.id);
+    }
+  });
+
   document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => { state.shopPreset = b.dataset.preset; uploadedShopUrl = null; uploadedShopColors = null; renderShoppingHelper(); }));
   document.getElementById('shop-upload').addEventListener('change', e => {
     const f = e.target.files?.[0]; if (!f) return;
@@ -1386,9 +1695,6 @@
     };
     r.readAsDataURL(f);
   });
-  document.getElementById('tryon-select').addEventListener('change', e => { state.tryOnProdId = e.target.value; renderShoppingHelper(); });
-  document.getElementById('tryon-slider').addEventListener('input', e => { state.tryOnSlider = Number(e.target.value); renderShoppingHelper(); });
-  ['sz-h', 'sz-w', 'sz-s', 'sz-c'].forEach(id => document.getElementById(id).addEventListener('input', renderShoppingHelper));
 
   // Resale UI Events
   document.querySelectorAll('.resale-sub-btn').forEach(b => b.addEventListener('click', () => { state.resaleSub = b.dataset.sub; renderResale(); }));

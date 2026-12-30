@@ -1,4 +1,4 @@
-/* Wardrobe Diary v2 — Shared Editorial Fashion-Tech Design System */
+/* Wardrobe Diary v2 — Luxury Editorial Fashion-Tech Design System */
 :root {
   --paper: #f7f4ee;
   --paper-2: #f0ebe2;
@@ -60,14 +60,157 @@ body {
 .wd-card {
   background-color: var(--card);
   border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 8px 28px rgba(38, 61, 48, 0.04);
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(38, 61, 48, 0.045);
   transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 .wd-card-hover:hover {
   border-color: #c3cfc0;
-  box-shadow: 0 14px 34px rgba(38, 61, 48, 0.08);
+  box-shadow: 0 16px 38px rgba(38, 61, 48, 0.09);
+  transform: translateY(-2px);
+}
+
+/* Image-7 Editorial Hero with Warm Sunlit Portrait & Scrim */
+.editorial-hero {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background-color: #efe9de;
+  box-shadow: 0 18px 46px rgba(38, 61, 48, 0.08);
+}
+.editorial-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 64% 20%;
+}
+.editorial-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    96deg,
+    rgba(247, 244, 238, 0.96) 0%,
+    rgba(247, 244, 238, 0.90) 42%,
+    rgba(247, 244, 238, 0.42) 68%,
+    rgba(247, 244, 238, 0.14) 100%
+  );
+}
+@media (max-width: 1023px) {
+  .editorial-hero-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(247, 244, 238, 0.88) 0%,
+      rgba(247, 244, 238, 0.94) 55%,
+      rgba(247, 244, 238, 0.96) 100%
+    );
+  }
+}
+
+/* Realistic Floating Smartphone Preview Card (Inspired by Ref Image 7) */
+.phone-mockup {
+  background: #fffdf9;
+  border: 7px solid #1e2420;
+  border-radius: 34px;
+  box-shadow: 0 24px 55px rgba(24, 38, 28, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+  position: relative;
+  overflow: hidden;
+}
+.phone-notch {
+  width: 78px;
+  height: 16px;
+  background: #1e2420;
+  border-radius: 999px;
+  margin: 8px auto 0;
+}
+
+/* Feature Photo Cards & Radial Usage Donut */
+.feature-photo-stage {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--paper-2);
+  position: relative;
+}
+.feature-photo-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 360ms ease;
+}
+.wd-card-hover:hover .feature-photo-stage img {
+  transform: scale(1.04);
+}
+.usage-donut {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.usage-donut-inner {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #fffdf9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Editorial Garment Studio Card Stage (Ref Image 8) */
+.garment-photo-stage {
+  background-color: #f7f4ee;
+  aspect-ratio: 1 / 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.garment-photo-stage-wide {
+  background-color: #f7f4ee;
+  aspect-ratio: 4 / 3;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 3-Panel Virtual Fitting Studio (Ref Images 3, 4, 5, 10, 11) */
+.fitting-tile {
+  background: #f7f4ee;
+  border: 1.5px solid #e3ddd2;
+  border-radius: 16px;
+  transition: all 160ms ease;
+  cursor: pointer;
+}
+.fitting-tile:hover {
+  border-color: #9bb19e;
   transform: translateY(-1px);
+}
+.fitting-tile[aria-selected="true"] {
+  border-color: var(--green);
+  background: #fffdf9;
+  box-shadow: 0 0 0 2px rgba(38, 61, 48, 0.16);
+}
+.swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid #fffdf9;
+  box-shadow: 0 0 0 1px rgba(31, 43, 35, 0.25);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+  cursor: pointer;
+}
+.swatch-dot[aria-pressed="true"] {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px var(--green);
 }
 
 .btn-primary {
@@ -76,12 +219,13 @@ body {
   border: 1px solid var(--green);
   border-radius: 999px;
   font-weight: 600;
-  transition: background-color 160ms ease, transform 160ms ease;
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
   cursor: pointer;
 }
 .btn-primary:hover {
   background-color: var(--green-hover);
   transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(38, 61, 48, 0.16);
 }
 .btn-secondary {
   background-color: var(--card);
@@ -115,7 +259,9 @@ body {
 }
 .nav-tab:focus-visible,
 .mobile-bottom-tab:focus-visible,
-.sub-pill:focus-visible {
+.sub-pill:focus-visible,
+.fitting-tile:focus-visible,
+.swatch-dot:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: -2px;
 }
@@ -238,5 +384,5 @@ dialog.wd-dialog::backdrop {
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wd-card, .btn-primary { transition: none; transform: none; }
+  .wd-card, .btn-primary, .feature-photo-stage img, .fitting-tile, .swatch-dot { transition: none; transform: none; }
 }
